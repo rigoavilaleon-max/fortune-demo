@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex"><title>Fortune Poker - order to your seat</title>
+<!-- Spieler-App: wird ueber den QR-Code am Platz geoeffnet (/player?t=Tisch&s=Platz&k=Schluessel).
+     Kein Personal-Code: der Server prueft den Schluessel des Platzes. Bestellungen landen in Kueche und Kellner-App. -->
+<style>
+:root{--bg:#000;--panel:#1c1c1e;--panel2:#2c2c2e;--line:rgba(255,255,255,.1);--txt:#f5f5f7;--dim:#98989f;--gold:#e6c46e;
+ --blue:#0a84ff;--orange:#ff9f0a;--green:#30d158;--red:#ff453a}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:active{transform:scale(.97)}
+#app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.82);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+header .r{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hl{display:flex;align-items:center;gap:12px;min-width:0}#hL{height:40px;width:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+header h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em}header small{color:var(--dim);display:block;font-size:13px}
+.call{border:0;border-radius:20px;padding:8px 14px;background:var(--panel2);font-weight:600;font-size:14px}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}
+.cats button{white-space:nowrap;border:0;border-radius:18px;padding:7px 14px;background:var(--panel);color:#fff;font-weight:500;font-size:14px}
+.cats button.on{background:var(--txt);color:#000;font-weight:600}
+main{flex:1;padding:12px 16px 150px}
+.sec{background:var(--panel);border-radius:18px;overflow:hidden;margin-bottom:14px}
+.sec h2{margin:0;padding:12px 16px 4px;font-size:13px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+.sec p.n{margin:0;padding:0 16px 8px;color:var(--dim);font-size:13px}
+.mi{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.mi .t{flex:1;min-width:0}.mi .t b{font-weight:600;display:block}.mi .t small{color:var(--dim);font-size:13px;display:block}
+.mi .p{color:var(--dim);font-variant-numeric:tabular-nums}
+.add{border:0;border-radius:18px;min-width:64px;padding:7px 14px;background:rgba(10,132,255,.18);color:#6cb6ff;font-weight:600}
+.add.has{background:var(--blue);color:#fff}
+/* Speisekarte: weisse Karte, schwarze Schrift; die ganze Zeile ist antippbar (kein Add-Knopf) */
+.sec.wmenu{background:#fff!important;color:#000;box-shadow:0 8px 22px rgba(0,0,0,.35)}.sec.wmenu h2{color:#444}.sec.wmenu p.n{color:#444}
+.sec.wmenu .mi{border-top:1px solid #e3e3e3;cursor:pointer;min-height:52px}.sec.wmenu .mi:active{background:#f1ead8}
+.sec.wmenu .mi .t b{color:#000}.sec.wmenu .mi .t small{color:#444}.sec.wmenu .mi .p{color:#000;font-size:21px;font-weight:700;white-space:nowrap}
+.mi .ph{flex:0 0 84px;width:84px;height:62px;border-radius:10px;object-fit:cover;background:#eee}.mi .ph.none{background:none}
+.inc{background:#0b3a22;color:#fff;border-radius:12px;padding:3px 9px;font-size:13px;font-weight:600;white-space:nowrap}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(18,18,20,.9);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
+nav .in{max-width:528px;margin:0 auto;display:flex;gap:8px}
+nav button{flex:1;border:0;border-radius:14px;padding:10px 6px;background:none;color:var(--dim);font-weight:600;font-size:14px}
+nav button.on{background:var(--panel2);color:var(--txt)}
+nav button b{display:inline-block;min-width:20px;border-radius:10px;padding:0 6px;margin-left:4px;background:var(--blue);color:#fff;font-size:12px}
+.cta{display:block;width:100%;border:0;border-radius:16px;padding:15px;background:var(--blue);color:#fff;font-weight:700;font-size:17px;margin-top:6px}
+.cta:disabled{opacity:.45}
+.row{display:flex;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid var(--line)}
+.row .t{flex:1;min-width:0}.row .t small{display:block;color:var(--dim);font-size:13px}
+.q{width:32px;height:32px;border-radius:50%;border:0;background:var(--panel2);font-size:20px;line-height:1}
+.fld{padding:12px 16px;border-top:1px solid var(--line)}.fld label{display:block;font-size:13px;color:var(--dim);margin-bottom:6px}
+.fld input,.fld select,.fld textarea{width:100%;border:0;border-radius:12px;background:var(--panel2);padding:11px 12px;outline:none}
+.empty{text-align:center;color:var(--dim);padding:50px 20px}
+/* Bestellungen */
+.ord{background:var(--panel);border-radius:18px;margin-bottom:12px;overflow:hidden}
+.ord .h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px 6px}
+.ord .h b{font-size:17px}.ord .h small{color:var(--dim);display:block;font-size:13px}
+.badge{border-radius:20px;padding:4px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.badge.received{background:rgba(10,132,255,.2);color:#8cc4ff}.badge.cooking{background:rgba(255,159,10,.2);color:#ffc266}
+.badge.ready{background:rgba(48,209,88,.2);color:#7ee79a}.badge.delivered{background:var(--panel2);color:var(--dim)}
+.steps{display:flex;gap:4px;padding:6px 16px 10px}.steps i{flex:1;height:5px;border-radius:3px;background:var(--panel2)}.steps i.on{background:var(--green)}
+.ord .it{display:flex;justify-content:space-between;gap:8px;padding:8px 16px;border-top:1px solid var(--line);font-size:15px}
+.ord .it small{color:var(--dim);display:block}.ord .it span.s{font-size:13px;color:var(--dim);white-space:nowrap}
+.ord .it span.s.cooking{color:#ffc266}.ord .it span.s.ready{color:#7ee79a}
+.ord .f{display:flex;justify-content:space-between;padding:10px 16px 14px;border-top:1px solid var(--line);font-size:14px;color:var(--dim)}
+.ord .f b{color:var(--txt)}
+.avg{background:var(--panel);border-radius:18px;padding:14px 16px;margin-bottom:12px;display:flex;justify-content:space-around;text-align:center;color:var(--dim);font-size:13px}
+.avg b{display:block;font-size:24px;color:var(--txt);letter-spacing:-.02em}
+/* Blatt fuer Auswahl */
+#sheet{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+#sheet .in{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--panel);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+#sheet h3{margin:0 0 4px;font-size:20px}#sheet .g{margin:14px 0 6px;font-size:13px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.opts{display:flex;flex-wrap:wrap;gap:8px}.opts button{border:0;border-radius:18px;padding:8px 14px;background:var(--panel2);font-weight:500}
+.opts button.on{background:var(--blue);color:#fff}
+/* Gericht bestellen: weisses Fenster, schwarze Schrift, Foto ueber die ganze Breite */
+#sheet .in.white{background:#fff;color:#000}#sheet .in.white .big{display:block;width:calc(100% + 32px);margin:-18px -16px 14px;aspect-ratio:3/2;object-fit:cover;background:#eee}
+/* Leiste unten bleibt beim Blaettern stehen: Menge links, Knopf in der Mitte, Summe rechts */
+.cb.rd{border-radius:50%}.on>.cb.rd{background:#fff;border-color:#0b3a22;border-width:2px}.on>.cb.rd::after{left:4px;top:4px;width:12px;height:12px;border:0;border-radius:50%;background:#0b3a22;transform:none}
+#sheet .g em{font-style:normal;text-transform:none;letter-spacing:0;font-weight:500;color:#c25e00;margin-left:6px}
+#sheet .in.white .cta.need{background:#f28c1e;color:#201000}.opts.flash{animation:fl 1s}@keyframes fl{0%,60%{background:#ffe2bd;box-shadow:0 0 0 6px #ffe2bd}100%{background:none;box-shadow:0 0 0 6px transparent}}
+.obar{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));margin:6px -16px calc(-18px - env(safe-area-inset-bottom));padding:10px 14px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;background:#fff;border-top:1px solid #ddd;box-shadow:0 -6px 14px rgba(0,0,0,.08);z-index:2}
+.obar .oq{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:700;color:#000}.obar .oq span{min-width:22px;text-align:center}.obar .cta{flex:1;margin:0;text-align:center;justify-content:center;padding:14px 6px;font-size:16px;white-space:nowrap}
+.obar .ot{font-size:20px;font-weight:700;color:#000;min-width:52px;text-align:right;white-space:nowrap}
+#sheet .nm{display:flex;align-items:baseline;justify-content:space-between;gap:14px}#sheet .nm h3{margin:0 0 4px}#sheet .nm .pr{font-size:26px;font-weight:700;color:#000;white-space:nowrap}
+#sheet .in.white h3{color:#000}#sheet .in.white .sub{color:#333}#sheet .in.white .g{color:#333}
+#sheet .in.white .opts button{background:#ececec;color:#000}#sheet .in.white .opts button.on{background:#0b3a22;color:#fff}/* Aenderungen als Liste mit Ankreuzfeldern */
+#sheet .in.white .opts.mods{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+#sheet .in.white .opts.mods button{display:flex;align-items:center;gap:10px;background:none;border-radius:8px;padding:9px 2px;text-align:left;font-weight:500;min-height:42px}
+#sheet .in.white .opts.mods button.on{background:none;color:#000}
+.cb{flex:0 0 24px;width:24px;height:24px;border:2px solid #555;border-radius:5px;background:#fff;position:relative;box-sizing:border-box}
+.on>.cb{background:#0b3a22;border-color:#0b3a22}.on>.cb::after{content:"";position:absolute;left:7px;top:2px;width:6px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+#sheet .in.white .pn{background:#f0f0f0!important;color:#000}#sheet .in.white .pn::placeholder{color:#777}
+#sheet .in.white .qty{color:#000}#sheet .in.white .q{background:#ececec;color:#000}
+#sheet .in.white .cta{background:#0b3a22;color:#fff}#sheet .in.white .cta:disabled{background:#d5d5d5;color:#666}#sheet .in.white .cta.cancel{background:none!important;color:#333!important}
+.qty{display:flex;align-items:center;justify-content:center;gap:18px;margin:16px 0 8px;font-size:22px;font-weight:700}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--panel2);padding:11px 18px;border-radius:14px;display:none;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.6);max-width:90vw;text-align:center}
+/* Sprachbestellung: runder Mikro-Knopf ueber der Leiste, Tippen startet, erneutes Tippen beendet */
+#mic{position:fixed;right:max(16px,calc(50vw - 264px));bottom:calc(74px + env(safe-area-inset-bottom));z-index:7;width:64px;height:64px;border-radius:50%;border:0;background:var(--blue);color:#fff;box-shadow:0 8px 24px rgba(10,132,255,.45);display:none;align-items:center;justify-content:center}
+#mic svg{width:28px;height:28px}
+#mic.rec{background:var(--red);box-shadow:0 0 0 8px rgba(255,69,58,.25),0 8px 24px rgba(255,69,58,.45);animation:pulse 1.4s infinite}
+#mic.busy{background:var(--panel2);box-shadow:none}
+@keyframes pulse{50%{box-shadow:0 0 0 16px rgba(255,69,58,.08),0 8px 24px rgba(255,69,58,.45)}}
+#live{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:6;display:none;justify-content:center;padding:0 12px 10px;pointer-events:none}
+#live .in{width:100%;max-width:536px;background:rgba(44,44,46,.96);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:20px;padding:14px 90px 14px 16px;min-height:84px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+#live b{display:block;font-size:14px;color:var(--red)}#live.busy b{color:var(--dim)}
+#live .h{color:var(--dim);font-size:14px;margin:4px 0;max-height:3.9em;overflow:hidden;display:flex;flex-direction:column-reverse}
+#live .c{font-size:15px;font-weight:600}
+.need{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.need button{border:0;border-radius:16px;padding:5px 12px;background:var(--panel2);font-size:14px}
+.need span{font-size:13px;color:var(--orange);width:100%}
+body{background:#0b3a22 radial-gradient(ellipse at 50% 38%,#1c6b41 0%,#0f4a2c 45%,#062415 100%) fixed}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;background:repeating-linear-gradient(45deg,rgba(255,255,255,.022) 0 2px,transparent 2px 5px),repeating-linear-gradient(-45deg,rgba(0,0,0,.05) 0 2px,transparent 2px 5px)}
+header{background:rgba(5,28,16,.82)}header.clear{background:none;border-bottom-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+/* untere Leiste in Fortune-Gold */
+nav{background:none;border-top:0;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+/* auf der Speisekarte: gruener Grund, damit die Liste nicht durchscheint */
+nav.solid{background:linear-gradient(180deg,#0f4a2c,#0a3520);border-top:1px solid rgba(240,216,150,.25);box-shadow:0 -6px 18px rgba(0,0,0,.35)}
+nav button{color:#f0d896}nav button.on{background:linear-gradient(180deg,#f0d896,#c79a48);color:#2a1c05}nav button b{background:#f0d896;color:#2a1c05}nav button.on b{background:#2a1c05;color:#f6e2a6}
+.sec,.ord,.avg,.empty{background:rgba(6,26,16,.78)}.dbtn{background:rgba(6,26,16,.78)}
+/* Logo steht fest in der Bildschirmmitte; Live games oben, Food menu unten */
+.dash{display:flex;flex-direction:column;gap:12px;height:calc(100vh - 76px - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:360px}
+main.home{padding-bottom:12px;padding-top:calc(16px + env(safe-area-inset-top))}
+.dbot{display:flex;flex-direction:column;gap:12px}
+/* Logo fuellt den freien Raum zwischen den Knoepfen und wird kleiner, wenn wenig Platz ist - nichts ueberlappt */
+.dlogo{flex:0 1 auto;min-height:70px;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:6px 0}.dlogo img{max-width:min(61%,256px);max-height:21vh;object-fit:contain;filter:drop-shadow(0 10px 26px rgba(0,0,0,.75))}
+.dbtn{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:20px;padding:18px;background:var(--panel);text-align:left;min-height:88px}
+.dbtn.games{background:rgba(6,26,16,.78);border:1px solid rgba(230,196,110,.45)}
+.dbtn .di{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.dbtn .dt{flex:1;min-width:0}.dbtn b{display:block;font-size:19px;font-weight:700}.dbtn small{display:block;color:var(--dim);font-size:13px;margin-top:2px}
+.dbtn .dn{font-size:30px;font-weight:800;text-align:center;color:var(--gold);line-height:1}.dbtn .dn small{font-size:11px;font-weight:500;color:var(--dim)}
+.dbtn.slim{min-height:0;padding:14px 18px}
+/* Gold wie Krone und Schriftzug des Fortune-Logos */
+.dbtn.gold{background:linear-gradient(160deg,#f3dc9c 0%,#d9b463 38%,#b8893a 72%,#e2c27a 100%);color:#2a1c05;box-shadow:0 8px 22px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.5)}
+.dbtn.gold small{color:#4a3510}.dbtn.gold .di{background:rgba(60,38,5,.16)}
+.drow{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dash{position:relative}.dash .dlogo{position:absolute;left:0;right:0;top:0}
+/* die drei Knoepfe stehen als Gruppe in der Mitte; auf kleinen Bildschirmen nie unter dem Logo */
+.dash .dbtn.games{margin-top:max(auto,0px);margin-top:auto}.dash .drow{margin-bottom:auto}.dash::before{content:"";flex:0 0 0}.drow .dbtn{flex-direction:column;align-items:flex-start;gap:10px}
+/* Spiele-Tafel im Stil der Website des Pokerraums */
+.wsec{border-radius:8px;overflow:hidden;background:#fff;border:1px solid #888;box-shadow:0 8px 24px rgba(0,0,0,.45);color:#000;font-family:"Times New Roman",Times,serif}
+.wtitle{position:relative;text-align:center;padding:7px 10px;background:linear-gradient(#555 0%,#1a1a1a 45%,#000 55%,#222 100%);color:#fff;font-weight:700;font-variant:small-caps;font-size:20px;letter-spacing:.02em;text-shadow:0 1px 2px #000}
+.wtitle i{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:#ccc;font-size:15px;font-variant:normal}
+.wsub{text-align:center;font-variant:small-caps;font-size:15px;padding:3px;background:linear-gradient(#f4f4f4,#e2e2e2);border-top:1px solid #bbb;border-bottom:1px solid #ccc}
+.wbody{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:14px 16px;padding:20px 12px;min-height:92px}
+.wtab{width:104px;height:auto}.wlist{display:flex;flex-direction:column;align-items:center;gap:4px}.wlist img{width:78px;height:auto}.wlist small{font:12px/1.2 -apple-system,"Segoe UI",sans-serif;color:#444}
+.wtxt{display:inline-block;padding:8px 14px;border-radius:18px;background:#174a2c;color:#fff;font-weight:700}.wnone{color:#555;font-style:italic;align-self:center}
+.hint{color:var(--dim);font-size:13px;text-align:center;margin:10px 0 0}
+@media (prefers-reduced-motion:reduce){button:active{transform:none}#mic.rec{animation:none}}
+/* Startbild: vier Karten faechern auf, das Fortune-Logo erscheint davor, ein Lichtstreif laeuft darueber */
+#splash{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 50% 42%,#14301f 0%,#07120c 55%,#000 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s ease}
+#splash.out{opacity:0;pointer-events:none}
+#splash .deck{position:relative;width:240px;height:240px}
+#splash .cd{position:absolute;left:50%;top:50%;width:92px;height:132px;margin:-66px 0 0 -46px;border-radius:10px;background:#fbfaf5;box-shadow:0 10px 26px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;font:700 46px/1 Georgia,"Times New Roman",serif;transform:translateY(60px) rotate(0) scale(.6);opacity:0;animation:deal .7s cubic-bezier(.2,.9,.3,1.2) forwards}
+#splash .cd i{position:absolute;left:8px;top:6px;font:700 16px/1 Georgia,serif;font-style:normal}
+#splash .cd.r{color:#c8102e}#splash .cd.b{color:#111}
+#splash .cd:nth-child(1){--r:-27deg;--x:-78px;animation-delay:.05s}#splash .cd:nth-child(2){--r:-9deg;--x:-27px;animation-delay:.17s}
+#splash .cd:nth-child(3){--r:9deg;--x:27px;animation-delay:.29s}#splash .cd:nth-child(4){--r:27deg;--x:78px;animation-delay:.41s}
+@keyframes deal{to{transform:translate(var(--x),-18px) rotate(var(--r)) scale(1);opacity:1}}
+#splash .lg{position:absolute;left:50%;top:50%;width:210px;margin-left:-105px;transform:translateY(-10%) scale(.7);opacity:0;filter:drop-shadow(0 6px 18px rgba(0,0,0,.85));animation:logo .7s .75s cubic-bezier(.2,.9,.3,1.15) forwards}
+@keyframes logo{to{transform:translateY(-10%) scale(1);opacity:1}}
+#splash .shine{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#splash .shine::after{content:"";position:absolute;top:-20%;bottom:-20%;width:60px;left:-80px;background:linear-gradient(90deg,transparent,rgba(255,236,170,.55),transparent);transform:skewX(-20deg);animation:shine .8s 1.45s ease-out forwards}
+@keyframes shine{to{left:calc(100% + 80px)}}
+#splash p{margin:26px 0 0;color:#e6c46e;font-size:14px;letter-spacing:.32em;text-transform:uppercase;opacity:0;animation:fade .6s 1.3s forwards}
+@keyframes fade{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#splash .cd,#splash .lg,#splash p{animation-duration:.01s;animation-delay:0s}#splash .shine{display:none}}
+</style>
+</head>
+<body>
+<div id="splash" aria-hidden="true"><div class="deck"><div class="cd b"><i>A♠</i>♠</div><div class="cd r"><i>K♥</i>♥</div><div class="cd b"><i>Q♣</i>♣</div><div class="cd r"><i>J♦</i>♦</div>
+  <img class="lg" src="assets/logo.png" alt=""><div class="shine"></div></div><p>Order to your seat</p></div>
+<div id="app">
+  <header><div class="r"><div class="hl"><img id="hL" src="assets/logo.png" alt="Fortune Poker" style="display:none"><div><h1 id="hT">Fortune Poker</h1><small id="hS" style="text-decoration:underline">Order to your seat</small></div></div><button class="call" id="bCall">Call server</button></div>
+    <div class="cats" id="cats"></div></header>
+  <main id="main"><div class="empty">Loading…</div></main>
+</div>
+<nav><div class="in"><button data-v="home" class="on">Home</button><button data-v="cart">My order<b id="nCart" style="display:none">0</b></button><button data-v="orders">History<b id="nOpen" style="display:none">0</b></button><button id="bMore" aria-label="More" style="flex:0 0 58px"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:middle"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></nav>
+<div id="live"><div class="in"><b id="liveT">Listening…</b><div class="h"><span id="liveH"></span></div><div class="c" id="liveC"></div></div></div>
+<button id="mic" aria-label="Speak your order"></button>
+<div id="sheet"><div class="in" id="sheetIn"></div></div>
+<div id="toast"></div>
+<script>
+// DEMO: kein Server. Antworten der Schnittstelle kommen aus den eingebauten Daten, Bestellungen bleiben in diesem Browser.
+(function(){
+const D={"tables": [{"id": 1, "name": "Table 1", "seats": 8}, {"id": 2, "name": "Table 2", "seats": 8}, {"id": 3, "name": "Table 3", "seats": 8}, {"id": 4, "name": "Table 4", "seats": 8}, {"id": 5, "name": "Table 5", "seats": 8}, {"id": 6, "name": "Table 6", "seats": 8}, {"id": 7, "name": "Table 7", "seats": 8}, {"id": 8, "name": "Table 8", "seats": 8}, {"id": 9, "name": "Table 9", "seats": 8}, {"id": 10, "name": "Table 10", "seats": 8}, {"id": 11, "name": "Table 11", "seats": 8}, {"id": 12, "name": "Table 12", "seats": 8}, {"id": 13, "name": "Table 13", "seats": 8}, {"id": 14, "name": "Table 14", "seats": 8}, {"id": 15, "name": "Table 15", "seats": 8}], "info": {"table": 1, "table_name": "Table 1", "seat": 1, "menu": [{"name": "Chinese Cuisine", "note": "Noon-11:30 PM, open until 3:30 AM Fri/Sat. Entrees come with chicken, beef, BBQ pork, tofu or bay shrimp.", "items": [{"name": "Fortune Stir Fry Spicy Ramen", "price": 16, "note": "", "choices": [], "mods": {"remove": ["No white onion", "No green onion", "No garlic", "No egg", "No cabbage", "No bean sprout"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Shaking Beef", "price": 25, "note": "", "choices": [{"name": "Side", "options": ["steamed rice", "egg noodles"]}], "mods": {"remove": ["No white onion", "No bell pepper", "No garlic", "No cilantro"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Fortune Fried Rice", "price": 18, "note": "", "choices": [], "mods": {"remove": ["No pea", "No carrot", "No egg", "No green onion", "No sprout"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Seafood Delight", "price": 18, "note": "", "choices": [], "mods": {"remove": ["No bok choy", "No bell pepper", "No gravy"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Black Pepper Beef", "price": 17, "note": "", "choices": [], "mods": {"remove": ["No onion", "No broccoli"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Salt & Pepper Stir Fry", "price": 18, "note": "", "choices": [{"name": "Protein", "options": ["shrimp", "tofu", "calamari"]}, {"name": "Side", "options": ["steamed rice", "fries"]}], "mods": {"remove": ["No jalapeno", "No onion", "No garlic"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Spicy Eggplant Tofu", "price": 15, "note": "", "choices": [], "mods": {"remove": ["No garlic", "No onion", "No bell pepper"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "General Tso's Chicken", "price": 16, "note": "", "choices": [], "mods": {"remove": ["No broccoli"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Honey Walnut Prawns", "price": 18, "note": "", "choices": [], "mods": {"remove": [], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Veggie Stir Fry", "price": 16, "note": "", "choices": [], "mods": {"remove": ["No garlic"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Mongolian", "price": 17, "note": "", "choices": [{"name": "Meat", "options": ["chicken", "beef", "bbq pork", "tofu", "bay shrimp"], "add": {"beef": 2}}], "mods": {"remove": ["No garlic", "No chili", "No white onion", "No green onion"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Chow Fun", "price": 17, "note": "", "choices": [{"name": "Meat", "options": ["chicken", "beef", "bbq pork", "tofu", "bay shrimp"], "add": {"beef": 2}}], "mods": {"remove": ["No green onion", "No white onion", "No basil", "No bean sprout"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Sweet and Sour Chicken", "price": 16, "note": "", "choices": [], "mods": {"remove": ["No onion", "No bell pepper", "No pineapple"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Singapore Noodles", "price": 16, "note": "", "choices": [{"name": "Meat", "options": ["chicken", "beef", "bbq pork", "tofu", "bay shrimp"], "add": {"beef": 2}}], "mods": {"remove": ["No white onion", "No green onion", "No bell pepper", "No egg", "No sprout"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Chow Mein", "price": 16, "note": "", "choices": [{"name": "Meat", "options": ["chicken", "beef", "bbq pork", "tofu", "bay shrimp"], "add": {"beef": 2}}], "mods": {"remove": ["No carrot", "No bean sprout", "No onion", "No celery"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Wonton Soup", "price": 16, "note": "", "choices": [], "mods": {"remove": ["No bok choy"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Fried Rice", "price": 16, "note": "", "choices": [{"name": "Meat", "options": ["chicken", "beef", "bbq pork", "tofu", "bay shrimp"], "add": {"beef": 2}}], "mods": {"remove": ["No egg", "No pea", "No carrot", "No green onion"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Pad Thai", "price": 16, "note": "", "choices": [{"name": "Meat", "options": ["chicken", "beef", "bbq pork", "tofu", "bay shrimp"], "add": {"beef": 2}}], "mods": {"remove": ["No bell pepper", "No onion", "No egg", "No garlic", "No bean sprout", "No peanut", "No cilantro"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}]}, {"name": "Vietnamese Cuisine", "note": "Served 24 hours", "items": [{"name": "Beef Stew", "price": 20, "note": "", "choices": [{"name": "With", "options": ["noodles", "baguette"]}], "mods": {"remove": [], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side", "Extra bread"]}}, {"name": "Pork Chops", "price": 16, "note": "", "choices": [], "mods": {"remove": ["No cucumber", "No tomato", "No carrot", "No pickled daikon", "No fish sauce"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Short Ribs", "price": 21, "note": "", "choices": [], "mods": {"remove": ["No cucumber", "No tomato", "No daikon", "No carrot", "No fish sauce"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Vermicelli Bowl", "price": 16, "note": "", "choices": [{"name": "Meat", "options": ["pork", "shrimp", "chicken"]}], "mods": {"remove": ["No scallion", "No fish sauce"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Hu Tieu", "price": 18, "note": "", "choices": [], "mods": {"remove": ["No egg"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Vietnamese Chicken", "price": 16, "note": "", "choices": [], "mods": {"remove": ["No fish sauce"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Bahn Mi", "price": 10, "note": "", "choices": [{"name": "Meat", "options": ["pork", "tofu", "chicken"]}], "mods": {"remove": ["No jalapeno", "No cucumber", "No daikon", "No carrot", "No mayo"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side", "Extra bread"]}}, {"name": "Lemongrass Basa Fish", "price": 18, "note": "", "choices": [], "mods": {"remove": ["No cucumber", "No tomato"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}]}, {"name": "Pho", "note": "Served with beef broth, a side of bean sprouts, fresh basil and lime wedges.", "items": [{"name": "Fortune Combo Pho", "price": 20, "note": "", "choices": [], "mods": {"remove": ["No bean sprout", "No basil", "No lime"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Combo Pho", "price": 19, "note": "Brisket, Tendon & Meatball", "choices": [], "mods": {"remove": ["No bean sprout", "No basil", "No lime"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Seafood Pho", "price": 20, "note": "Prawns, Calamari & Scallops", "choices": [], "mods": {"remove": ["No bean sprout", "No basil", "No lime"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Oxtail Pho", "price": 20, "note": "", "choices": [], "mods": {"remove": ["No bean sprout", "No basil", "No lime"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Pho", "price": 14, "note": "", "choices": [{"name": "Meat", "options": ["beef", "chicken", "meatball", "veggies", "tofu"]}], "mods": {"remove": ["No bean sprout", "No basil", "No lime"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}]}, {"name": "Entrées", "note": "", "items": [{"name": "New York Steak", "price": 28, "note": "", "choices": [{"name": "Doneness", "options": ["rare", "medium rare", "medium", "medium well", "well done"]}], "mods": {"remove": ["No mushroom", "No broccoli"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Spaghetti", "price": 16, "note": "", "choices": [{"name": "Sauce", "options": ["meat sauce", "meatballs"]}, {"name": "Pasta", "options": ["spaghetti", "fettuccine", "penne"]}], "mods": {"remove": ["No parmesan", "No cheese", "No garlic"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side", "Extra bread"]}}, {"name": "Grilled Salmon", "price": 25, "note": "", "choices": [], "mods": {"remove": [], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Chicken Marsala", "price": 18, "note": "", "choices": [], "mods": {"remove": ["No mushroom", "No garlic"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side", "Extra bread"]}}, {"name": "Fettuccine", "price": 16, "note": "$16 / $18 / $20", "choices": [{"name": "With", "options": ["chicken", "prawns", "salmon"], "prices": {"chicken": 16, "prawns": 18, "salmon": 20}}], "mods": {"remove": ["No parmesan", "No cheese", "No garlic"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side", "Extra bread"]}}, {"name": "Fortune Steak Fajita Burrito", "price": 17, "note": "", "choices": [], "mods": {"remove": ["No cilantro", "No lime", "No black bean", "No salsa", "No onion", "No bell pepper", "No cheddar", "No jack cheese"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Fish and Chips", "price": 18, "note": "", "choices": [], "mods": {"remove": ["No coleslaw", "No cabbage"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Tacos", "price": 16, "note": "", "choices": [{"name": "Filling", "options": ["cod", "chicken", "beef"]}], "mods": {"remove": ["No black bean", "No salsa", "No lettuce", "No cilantro", "No pico de gallo", "No tomato", "No onion"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}]}, {"name": "New Items", "note": "", "items": [{"name": "Chicken alla Parmigiana", "price": 18, "note": "", "choices": [], "mods": {"remove": ["No mozzarella", "No cheese", "No garlic"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side", "Extra bread"]}}, {"name": "Steak Diane", "price": 25, "note": "", "choices": [{"name": "Doneness", "options": ["rare", "medium rare", "medium", "medium well", "well done"]}], "mods": {"remove": ["No mushroom", "No asparagus"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Blackened Chicken Sandwich", "price": 16, "note": "", "choices": [], "mods": {"remove": ["No swiss", "No cheese", "No lettuce", "No tomato", "No red onion", "No avocado", "No mayo"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side", "Extra bread"]}}, {"name": "Yellow Chicken Curry", "price": 16, "note": "", "choices": [], "mods": {"remove": ["No garlic", "No ginger", "No onion", "No carrot", "No cilantro", "No lime"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Spicy Chicken Sandwich", "price": 16, "note": "", "choices": [], "mods": {"remove": ["No tomato", "No red onion", "No lettuce"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side", "Extra bread"]}}, {"name": "Salt & Pepper Pork Chops", "price": 16, "note": "", "choices": [], "mods": {"remove": ["No garlic", "No onion", "No jalapeno"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}]}, {"name": "Breakfast", "note": "", "items": [{"name": "Fortune Breakfast", "price": 14, "note": "", "choices": [{"name": "Meat", "options": ["ham", "bacon", "sausage"]}], "mods": {"remove": ["No egg"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side", "Extra bread"]}}, {"name": "Joe's Scramble", "price": 14, "note": "", "choices": [], "mods": {"remove": ["No egg", "No spinach", "No parmesan", "No cheese", "No onion"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Biscuits & Gravy", "price": 10, "note": "", "choices": [], "mods": {"remove": ["No butter", "No egg"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side", "Extra bread"]}}, {"name": "New York Steak & Eggs", "price": 20, "note": "", "choices": [{"name": "Doneness", "options": ["rare", "medium rare", "medium", "medium well", "well done"]}], "mods": {"remove": ["No egg"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side", "Extra bread"]}}, {"name": "Eggs/Salmon Benedict", "price": 14, "note": "$14 / $18", "choices": [{"name": "With", "options": ["ham", "smoked salmon"], "prices": {"ham": 14, "smoked salmon": 18}}], "mods": {"remove": ["No egg"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side", "Extra bread"]}}, {"name": "Oatmeal", "price": 10, "note": "", "choices": [], "mods": {"remove": ["No brown sugar", "No raisin"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side", "Extra bread"]}}, {"name": "Country Fried Steak & Eggs", "price": 19, "note": "", "choices": [], "mods": {"remove": ["No gravy", "No egg"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side", "Extra bread"]}}, {"name": "French Toast/Pancake Breakfast", "price": 12, "note": "", "choices": [{"name": "Meat", "options": ["ham", "bacon", "sausage"]}], "mods": {"remove": ["No egg"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Yogurt Parfait", "price": 11, "note": "", "choices": [], "mods": {"remove": [], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Breakfast Burrito", "price": 13, "note": "", "choices": [], "mods": {"remove": ["No bacon", "No egg", "No onion", "No bell pepper", "No cheese", "No sour cream", "No salsa"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Breakfast Sandwich", "price": 13, "note": "", "choices": [{"name": "Bread", "options": ["sourdough", "white", "wheat", "english muffin", "bagel"]}, {"name": "Meat", "options": ["bacon", "ham", "sausage"]}], "mods": {"remove": ["No egg", "No cheese"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side", "Extra bread"]}}, {"name": "Breakfast Banh Mi", "price": 13, "note": "", "choices": [{"name": "Meat", "options": ["sausage", "ham"]}], "mods": {"remove": ["No egg", "No bacon"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side", "Extra bread"]}}, {"name": "Omelet or Scramble", "price": 14, "note": "", "choices": [], "mods": {"remove": ["No egg", "No cheese", "No onion", "No bell pepper", "No bacon", "No mushroom", "No spinach", "No tomato"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side", "Extra bread"]}}]}, {"name": "Soups, Salads & Sandwiches", "note": "", "items": [{"name": "Grilled Cheese & Soup", "price": 14, "note": "", "choices": [], "mods": {"remove": ["No tomato", "No basil"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side", "Extra bread"]}}, {"name": "Thai Seafood Soup", "price": 18, "note": "", "choices": [], "mods": {"remove": ["No tomato", "No jalapeno", "No garlic"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Fortune Spicy Ramen Soup", "price": 14, "note": "", "choices": [], "mods": {"remove": ["No mushroom", "No green onion", "No egg"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Thai Salad", "price": 16, "note": "", "choices": [{"name": "With", "options": ["chicken", "prawns", "beef", "tofu"]}], "mods": {"remove": ["No tomato", "No cucumber", "No cilantro", "No basil", "No mint", "No lettuce", "No dressing"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Chef Salad", "price": 15, "note": "", "choices": [], "mods": {"remove": ["No swiss", "No cheddar", "No cheese", "No cherry tomato", "No egg", "No lettuce", "No dressing"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Caesar or House Salad", "price": 14, "note": "", "choices": [], "mods": {"remove": ["No romaine", "No lettuce", "No dressing", "No parmesan", "No cheese", "No crouton", "No lemon", "No cucumber"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Fortune Avocado Salad", "price": 18, "note": "", "choices": [{"name": "With", "options": ["prawns", "chicken"]}], "mods": {"remove": ["No tomato", "No gorgonzola", "No cheese", "No dressing", "No romaine", "No lettuce"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Fortune Burger", "price": 14, "note": "", "choices": [], "mods": {"remove": ["No tempura onion", "No lettuce", "No pickle", "No tomato", "No bacon", "No cheddar", "No jack cheese"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side", "Extra bread"]}}, {"name": "Fried Chicken Soup", "price": 16, "note": "", "choices": [], "mods": {"remove": ["No chive", "No lettuce"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Club Sandwich", "price": 15, "note": "", "choices": [{"name": "Bread", "options": ["white", "wheat", "sourdough"]}], "mods": {"remove": ["No bacon", "No lettuce", "No mayo", "No tomato"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side", "Extra bread"]}}, {"name": "Taco Salad", "price": 16, "note": "", "choices": [{"name": "Filling", "options": ["chicken", "ground beef"]}], "mods": {"remove": ["No romaine", "No lettuce", "No red onion", "No tomato", "No cheddar", "No jack cheese", "No green onion", "No sour cream"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Fortune Philly", "price": 16, "note": "", "choices": [], "mods": {"remove": ["No onion", "No red pepper", "No green pepper", "No cilantro", "No lime", "No provolone", "No cheese"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side", "Extra bread"]}}]}, {"name": "Appetizers", "note": "", "items": [{"name": "Barbecue Pork", "price": 12, "note": "", "choices": [], "mods": {"remove": ["No ketchup", "No mustard", "No sesame"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Vietnamese Spring Rolls", "price": 12, "note": "", "choices": [], "mods": {"remove": ["No basil", "No peanut sauce", "No fish sauce"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Beef Sliders", "price": 14, "note": "", "choices": [], "mods": {"remove": ["No cheddar", "No cheese", "No tomato", "No pickle"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side", "Extra bread"]}}, {"name": "Chicken Fingers", "price": 14, "note": "", "choices": [], "mods": {"remove": [], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "California Chicken Flatbread", "price": 14, "note": "", "choices": [], "mods": {"remove": ["No garlic", "No mozzarella", "No cheese", "No bacon", "No tomato", "No cilantro", "No avocado", "No chipotle ranch"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side", "Extra bread"]}}, {"name": "Bacon Wrapped Prawns", "price": 18, "note": "", "choices": [], "mods": {"remove": ["No chipotle ranch"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Fresh Fruit Cup", "price": 10, "note": "", "choices": [], "mods": {"remove": [], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Crispy Fried Calamari", "price": 18, "note": "", "choices": [], "mods": {"remove": ["No lemon"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Potstickers", "price": 10, "note": "", "choices": [{"name": "Style", "options": ["fried", "steamed"]}], "mods": {"remove": [], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Quesadilla", "price": 14, "note": "", "choices": [{"name": "Filling", "options": ["ground beef", "chicken"]}], "mods": {"remove": ["No cheddar", "No jack cheese", "No onion", "No bell pepper", "No sour cream", "No salsa"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Vietnamese Fried Egg Rolls", "price": 12, "note": "", "choices": [], "mods": {"remove": ["No fish sauce"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Fortune Salmon Satay", "price": 16, "note": "", "choices": [], "mods": {"remove": ["No peanut sauce"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Ginger Chicken Bites", "price": 14, "note": "", "choices": [], "mods": {"remove": ["No chili", "No fish sauce", "No peanut", "No red bell pepper", "No bell pepper"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Buffalo Chicken Bites", "price": 14, "note": "", "choices": [], "mods": {"remove": ["No cherry tomato", "No celery", "No ranch"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Hummus Plate", "price": 12, "note": "", "choices": [], "mods": {"remove": ["No cucumber", "No tomato"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side", "Extra bread"]}}, {"name": "Coconut Prawns", "price": 18, "note": "", "choices": [], "mods": {"remove": ["No habanero"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}]}, {"name": "Fortune Daily Specials", "note": "", "items": [{"name": "The Fortune Steak", "price": 45, "note": "Monday special · Char-grilled 16oz bone-in ribeye. Served with garlic parmesan roasted potatoes and chef's choice of vegetables.", "choices": [{"name": "Doneness", "options": ["rare", "medium rare", "medium", "medium well", "well done"]}], "mods": {"remove": ["No garlic", "No parmesan"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Authentic Street Tacos", "price": 13, "note": "Tuesday special · Three corn tortillas filled with carne asada or al pastor meat, garnished with chopped onion & cilantro. Served with grilled onions, radish, and avocado salsa.", "choices": [{"name": "Meat", "options": ["carne asada", "al pastor"]}], "mods": {"remove": ["No onion", "No cilantro", "No radish", "No avocado", "No salsa"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Fortune Prime Rib", "price": 35, "note": "Wednesday special · A 12oz cut of Prime Rib served with mashed potatoes, grilled asparagus, au jus & our horseradish cream sauce.", "choices": [], "mods": {"remove": ["No asparagus", "No horseradish"], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}]}, {"name": "Desserts", "note": "$10 each", "items": [{"name": "Tiramisu", "price": 10, "note": "", "choices": [], "mods": {"remove": [], "extra": []}}, {"name": "Brownie Sundae", "price": 10, "note": "", "choices": [], "mods": {"remove": [], "extra": []}}, {"name": "New York Cheesecake", "price": 10, "note": "", "choices": [], "mods": {"remove": [], "extra": []}}, {"name": "Strawberry Cream Cake", "price": 10, "note": "", "choices": [], "mods": {"remove": [], "extra": []}}, {"name": "Vanilla Ice Cream", "price": 10, "note": "", "choices": [], "mods": {"remove": [], "extra": []}}, {"name": "Mango Lychee Cobbler", "price": 10, "note": "", "choices": [], "mods": {"remove": [], "extra": []}}]}, {"name": "Beers & More", "note": "", "items": [{"name": "Asahi", "price": null, "note": "", "choices": [], "mods": {"remove": [], "extra": []}}, {"name": "Bud", "price": null, "note": "", "choices": [], "mods": {"remove": [], "extra": []}}, {"name": "Bud Light", "price": null, "note": "", "choices": [], "mods": {"remove": [], "extra": []}}, {"name": "Coors Light", "price": null, "note": "", "choices": [], "mods": {"remove": [], "extra": []}}, {"name": "Heineken", "price": null, "note": "", "choices": [], "mods": {"remove": [], "extra": []}}, {"name": "Modelo", "price": null, "note": "", "choices": [], "mods": {"remove": [], "extra": []}}, {"name": "Corona", "price": null, "note": "", "choices": [], "mods": {"remove": [], "extra": []}}, {"name": "Blue Moon Belgian White", "price": null, "note": "", "choices": [], "mods": {"remove": [], "extra": []}}, {"name": "Space Dust IPA", "price": null, "note": "", "choices": [], "mods": {"remove": [], "extra": []}}, {"name": "Red Hook IPA", "price": null, "note": "", "choices": [], "mods": {"remove": [], "extra": []}}, {"name": "Bodhizafa IPA", "price": null, "note": "", "choices": [], "mods": {"remove": [], "extra": []}}, {"name": "Guinness Draught", "price": null, "note": "", "choices": [], "mods": {"remove": [], "extra": []}}, {"name": "Stella Artois", "price": null, "note": "", "choices": [], "mods": {"remove": [], "extra": []}}, {"name": "Sierra Nevada Pale Ale", "price": null, "note": "", "choices": [], "mods": {"remove": [], "extra": []}}, {"name": "Michelob Ultra", "price": null, "note": "", "choices": [], "mods": {"remove": [], "extra": []}}, {"name": "White Claw", "price": null, "note": "variety of flavors", "choices": [], "mods": {"remove": [], "extra": []}}]}, {"name": "Soup du Jour", "note": "", "items": [{"name": "Soup du Jour", "price": 7, "note": "Cup $7 / Bowl $9", "choices": [], "mods": {"remove": [], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}]}, {"name": "Sides", "note": "", "items": [{"name": "French Fries", "price": null, "note": "", "choices": [], "mods": {"remove": [], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Side Salad", "price": 6, "note": "", "choices": [], "mods": {"remove": [], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Extra", "price": null, "note": "Extra-Posten (alles Beliebige), fester Preis", "choices": [], "mods": {"remove": [], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}, {"name": "Steamed Rice", "price": null, "note": "", "choices": [], "mods": {"remove": [], "extra": ["Extra spicy", "Not spicy", "Extra sauce", "Sauce on the side"]}}]}, {"name": "Drinks", "note": "Wine and cocktails: please ask your server", "items": [{"name": "Coke", "price": null, "note": "", "choices": [], "mods": {"remove": ["No ice"], "extra": ["Light ice", "Extra ice"]}}, {"name": "Diet Coke", "price": null, "note": "", "choices": [], "mods": {"remove": ["No ice"], "extra": ["Light ice", "Extra ice"]}}, {"name": "Sprite", "price": null, "note": "", "choices": [], "mods": {"remove": ["No ice"], "extra": ["Light ice", "Extra ice"]}}, {"name": "Water", "price": null, "note": "", "choices": [], "mods": {"remove": ["No ice"], "extra": ["Light ice", "Extra ice"]}}, {"name": "Sparkling Water", "price": null, "note": "", "choices": [], "mods": {"remove": ["No ice"], "extra": ["Light ice", "Extra ice"]}}, {"name": "Coffee", "price": null, "note": "", "choices": [], "mods": {"remove": [], "extra": ["Cream", "Sugar"]}}, {"name": "Iced Tea", "price": null, "note": "", "choices": [], "mods": {"remove": ["No ice"], "extra": ["Light ice", "Extra ice"]}}, {"name": "Orange Juice", "price": null, "note": "", "choices": [], "mods": {"remove": ["No ice"], "extra": ["Light ice", "Extra ice"]}}, {"name": "Red Bull", "price": null, "note": "", "choices": [], "mods": {"remove": [], "extra": ["Cup of ice"]}}, {"name": "Ginger Ale", "price": null, "note": "", "choices": [], "mods": {"remove": ["No ice"], "extra": ["Light ice", "Extra ice"]}}, {"name": "Lemonade", "price": null, "note": "", "choices": [], "mods": {"remove": ["No ice"], "extra": ["Light ice", "Extra ice"]}}]}], "servers": [{"id": 1, "name": "Alex", "available": true, "why": ""}, {"id": 2, "name": "Casey", "available": true, "why": ""}, {"id": 3, "name": "Jordan", "available": true, "why": ""}, {"id": 4, "name": "Morgan", "available": true, "why": ""}, {"id": 5, "name": "Sam", "available": true, "why": ""}, {"id": 6, "name": "Taylor", "available": true, "why": ""}]}, "games": {"games": [{"game": "4/8", "tables": 3, "waiting": 4}, {"game": "1/3 NL", "tables": 2, "waiting": 4}, {"game": "Tournament", "tables": 4, "waiting": 0}, {"game": "8/16", "tables": 0, "waiting": 4}, {"game": "3/5/10 NL", "tables": 0, "waiting": 1}], "tables": 9, "waiting": 13, "updated": "8:50 AM", "ok": true, "icons": [{"game": "4/8", "img": "gameicon/FP_4_8_w90px.png"}, {"game": "4/8", "img": "gameicon/FP_4_8_w90px.png"}, {"game": "4/8", "img": "gameicon/FP_4_8_w90px.png"}, {"game": "1/3 NL", "img": "gameicon/FP_1_3_NL_v2_w90px.png"}, {"game": "1/3 NL", "img": "gameicon/FP_1_3_NL_v2_w90px.png"}, {"game": "Tournament", "img": "gameicon/FP_Tourn_v4_w90px.png"}, {"game": "Tournament", "img": "gameicon/FP_Tourn_v4_w90px.png"}, {"game": "Tournament", "img": "gameicon/FP_Tourn_v4_w90px.png"}, {"game": "Tournament", "img": "gameicon/FP_Tourn_v4_w90px.png"}], "lists": [{"game": "4/8", "waiting": 4, "img": "gameicon/FP_4_8_list_w65px.png", "overlay": "gameicon/DL2_WL_overlay_4_w65px.png"}, {"game": "8/16", "waiting": 4, "img": "gameicon/FP_8_16_list_w65px.png", "overlay": "gameicon/DL2_WL_overlay_4_w65px.png"}, {"game": "1/3 NL", "waiting": 4, "img": "gameicon/FP_1_3_NL_list_v3_w65px.png", "overlay": "gameicon/DL2_WL_overlay_4_w65px.png"}, {"game": "3/5/10 NL", "waiting": 1, "img": "gameicon/FP_3_5_10_NL_list_w65px.png", "overlay": "gameicon/DL2_WL_overlay_1_w65px.png"}], "stale": false}},LS='fpdemo_orders',real=window.fetch.bind(window);
+const load=()=>{try{return JSON.parse(localStorage.getItem(LS))||[]}catch(e){return[]}},save=o=>{try{localStorage.setItem(LS,JSON.stringify(o.slice(0,40)))}catch(e){}};
+const J=(o,s)=>Promise.resolve(new Response(JSON.stringify(o),{status:s||200,headers:{'Content-Type':'application/json'}}));
+const price=n=>{for(const c of D.info.menu)for(const i of c.items)if(i.name===n)return i.price;return null};
+const T=[20,60,100];   // Sekunden: wird gekocht, fertig, gebracht
+window.fetch=function(u,opt){u=String(u);opt=opt||{};if(u.indexOf('/api/player/')!==0)return real(u,opt);
+  const q=new URL(u,'http://demo'),p=q.pathname,m=(opt.method||'GET').toUpperCase();let b={};try{if(typeof opt.body==='string')b=JSON.parse(opt.body)}catch(e){}
+  const tab=id=>D.tables.find(x=>x.id==id)||D.tables[0],now=Date.now()/1000;
+  if(p==='/api/player/tables')return J(D.tables);
+  if(p==='/api/player/info'){const t=tab(q.searchParams.get('table'));return J(Object.assign({},D.info,{table:t.id,table_name:t.name,seat:+q.searchParams.get('seat')||1}))}
+  if(p==='/api/player/games')return J(Object.assign({},D.games,{updated:now}));
+  if(p==='/api/player/call')return J({ok:true});
+  if(p==='/api/player/seat'){const t=tab(b.table),o=load();let n=0;o.forEach(x=>{if(now-x.created<T[2]){x.table_name=t.name;x.seat=b.seat;n++}});save(o);return J({moved:n})}
+  if(p==='/api/player/orders'&&m==='POST'){const o=load(),sv=D.info.servers,want=sv.find(s=>s.id===b.server),s=want||sv[Math.floor(Math.random()*sv.length)];
+    const items=(b.items||[]).map(i=>({qty:i.qty||1,item:i.item,note:[...Object.values(i.picks||{}),i.note].filter(Boolean).join(', '),unit:price(i.item)}));
+    const id=(o.reduce((a,x)=>Math.max(a,x.id),100))+1;o.unshift({id,created:now,table_name:tab(b.table).name,seat:b.seat,server:s.name,items});save(o);
+    return J({id,server:s.name,duplicate:false,wanted:null})}
+  if(p==='/api/player/orders'){return J({now,orders:load().map(x=>{const age=now-x.created,st=age<T[0]?'new':age<T[1]?'cooking':'ready',done=age>=T[2];
+    return {id:x.id,created:x.created,delivered_at:done?x.created+T[2]:null,minutes:done?Math.round(T[2]/6)/10:null,table_name:x.table_name,seat:x.seat,server:x.server,
+      total:x.items.reduce((a,i)=>a+(i.unit||0)*i.qty,0),priced:x.items.every(i=>i.unit!=null),status:done?'delivered':age<T[0]?'received':age<T[1]?'cooking':'ready',
+      items:x.items.map(i=>({qty:i.qty,item:i.item,note:i.note,status:st}))}})})}
+  return J({detail:'Not available in the demo'},400)};
+})();
+</script>
+<div style="position:fixed;right:8px;top:calc(4px + env(safe-area-inset-top));z-index:50;font:600 10px system-ui;letter-spacing:.08em;color:#f0d896;background:rgba(0,0,0,.45);padding:2px 7px;border-radius:8px;pointer-events:none">DEMO</div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>{const n=Math.round(v*100)/100;return '$'+(n%1?n.toFixed(2):n)};
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+// Platz aus dem QR-Code; bleibt gemerkt, damit die Seite auch ohne Parameter wieder aufgeht
+const q=new URLSearchParams(location.search);
+let SEAT={t:+q.get('t'),s:+q.get('s')};
+if(SEAT.t&&SEAT.s)store.set('fp_seat',JSON.stringify(SEAT));else{try{SEAT=JSON.parse(store.get('fp_seat'))||{}}catch(e){SEAT={}}}
+let DEV=store.get('fp_dev');if(!DEV){DEV=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');store.set('fp_dev',DEV)}
+let INFO=null,cart=[],view='home',cat=0,hist={now:0,orders:[]},skew=0,sending=false,pref=store.get('fp_pref')||'',gname=store.get('fp_name')||'';
+try{cart=JSON.parse(store.get('fp_cart'))||[]}catch(e){cart=[]}
+const saveCart=()=>store.set('fp_cart',JSON.stringify(cart));
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3500)}
+async function api(m,u,b){let r;try{r=await fetch(u,{method:m,headers:b?{'Content-Type':'application/json'}:{},body:b?JSON.stringify(b):undefined})}catch(e){throw new Error('No connection — please try again')}
+  if(!r.ok){let d='';try{d=(await r.json()).detail||''}catch(e){}throw new Error(typeof d==='string'&&d?d:'Something went wrong')}return r.json()}
+const sq=()=>`table=${SEAT.t}&seat=${SEAT.s}`;
+const itemOf=n=>{for(const c of INFO.menu)for(const i of c.items)if(i.name===n)return i;return null};
+const unit=(it,picks)=>{if(it.price==null)return null;return it.price};      // der Server rechnet den genauen Preis (Aufschlaege je Auswahl)
+const cartN=()=>cart.reduce((a,c)=>a+c.qty,0);
+
+// ---------- Anzeige ----------
+function render(){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===(view==='games'||view==='menu'?'home':view)));
+  const n=cartN();$('#nCart').style.display=n?'':'none';$('#nCart').textContent=n;
+  const o=hist.orders.filter(x=>x.status!=='delivered').length;$('#nOpen').style.display=o?'':'none';$('#nOpen').textContent=o;
+  $('#cats').style.display=view==='menu'&&INFO?'flex':'none';
+  if(!INFO){return}
+  $('#hT').textContent=view==='home'?'Fortune Poker':view==='games'?'Live games':view==='menu'?'Food menu':view==='cart'?'My order':'History';
+  $('#hS').textContent='';$('#hS').style.textDecoration='none';$('#hS').onclick=null;$('#bCall').style.display=view==='home'||view==='games'||view==='menu'?'none':'';$('#hL').style.display='none';document.querySelector('header .r').style.display=view==='menu'?'none':'';
+  document.querySelector('header').style.display=view==='home'?'none':'';$('#main').classList.toggle('home',view==='home');document.querySelector('nav').classList.toggle('solid',view==='menu');
+  if(view==='home')renderHome();else if(view==='games')renderGames();else if(view==='menu')renderMenu();else if(view==='cart')renderCart();else renderOrders();
+}
+// ---------- Startseite: Logo in der Mitte, grosse Knoepfe fuer Spiele, Speisekarte, Bedienung ----------
+let GAMES=null,gamesErr='';
+async function loadGames(){try{GAMES=await api('GET','/api/player/games');gamesErr=''}catch(e){gamesErr=e.message}if(INFO&&(view==='home'||view==='games'))render()}
+setInterval(()=>{if(!document.hidden&&INFO&&(view==='home'||view==='games'))loadGames()},60000);
+const waitTxt=g=>typeof g.waiting==='number'?(g.waiting?g.waiting+' waiting':'no wait'):String(g.waiting).toLowerCase()==='open'?'open seats':esc(g.waiting);
+function go(v){view=v;if(v==='menu')cat=0;render();scrollTo(0,0);if(v==='games')loadGames()}
+function renderHome(){
+  const g=GAMES,sub=g?`${g.tables} table${g.tables===1?'':'s'} running · ${g.waiting} on waiting lists`:gamesErr?'Not available right now':'Loading…';
+  const n=cartN(),o=hist.orders.filter(x=>x.status!=='delivered').length;
+  $('#main').innerHTML=`<div class="dash">
+    <div class="dlogo"><img src="assets/logo.png" alt="Fortune Poker"></div>
+    <button class="dbtn games" onclick="go('games')"><span class="di">♠</span><span class="dt"><b>Live games</b><small>${esc(sub)}</small></span><span class="dn">${g?g.waiting:''}<small>${g?'waiting':''}</small></span></button>
+    <div class="drow"><button class="dbtn gold" onclick="go('menu')"><span class="di">🍽</span><span class="dt"><b>Food menu</b><small>${n?n+' in your order':'Order to your seat'}</small></span></button>
+      <button class="dbtn" onclick="$('#bCall').click()"><span class="di">🔔</span><span class="dt"><b>Call server</b><small>To your seat</small></span></button></div>
+  </div>`}
+function renderGames(){
+  // Aussehen wie fortunepokerroom.com: schwarze Titelleiste, weisse Flaeche, ein Tisch-Symbol der Seite je laufendem Tisch
+  const g=GAMES;if(!g){$('#main').innerHTML=`<div class="empty">${esc(gamesErr||'Loading…')}</div>`;return}
+  const img=(u,alt,cls)=>/^gameicon\/[\w.]+$/.test(u||'')?`<img class="${cls}" src="${esc(u)}" alt="${esc(alt)}" onerror="this.outerHTML='<span class=&quot;wtxt&quot;>'+this.alt+'</span>'">`:`<span class="wtxt">${esc(alt)}</span>`;
+  const tables=(g.icons||[]).length?g.icons.map(x=>img(x.img,x.game,'wtab')).join(''):'<span class="wnone">No games are running right now</span>';
+  const lists=(g.lists||[]).map(x=>`<span class="wlist">${/^gameicon\/[\w.]+$/.test(x.img||'')&&/^gameicon\/[\w.]+$/.test(x.overlay||'')?`<img style="background:url(${esc(x.img)}) center/100% no-repeat" src="${esc(x.overlay)}" alt="${esc(x.game)}: ${esc(x.waiting)}">`:`<span class="wtxt">${esc(x.game)}</span>`}<small>${esc(x.game)} · ${waitTxt(x)}</small></span>`).join('');
+  $('#main').innerHTML=`<div class="wsec"><div class="wtitle"><span>Going Now</span><i>${esc(g.updated||'')}</i></div>
+      <div class="wsub">Live Games</div><div class="wbody">${tables}</div>
+      <div class="wsub">Waiting Lists</div><div class="wbody">${lists||'<span class="wnone">No waiting lists — walk right in</span>'}</div></div>
+    <p class="hint" style="color:rgba(255,255,255,.75)">${g.stale?'Showing the last known board. ':''}${+g.tables} table${g.tables===1?'':'s'} running · ${+g.waiting} on waiting lists. Ask the floor to be added to a list.</p>
+    <button class="cta" style="background:none;color:rgba(255,255,255,.8);font-weight:500" onclick="go('home')">Back</button>`}
+// Fotos der Gerichte: web/menu-photos/<name-in-kleinbuchstaben-mit-bindestrichen>.jpg, Liste in index.json
+let PHOTOS=new Set();
+const slug=n=>n.toLowerCase().replace(/'/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const photo=(n,any)=>PHOTOS.has(slug(n))?`<img class="ph" loading="lazy" alt="" src="menu-photos/${slug(n)}.jpg">`:(any?'<span class="ph none"></span>':'');
+fetch('menu-photos/index.json').then(r=>r.ok?r.json():[]).then(a=>{PHOTOS=new Set(a);if(INFO&&view==='menu')render()}).catch(()=>{});
+// Alle Kategorien stehen untereinander auf einer Seite; die Knopfleiste oben springt beim Blaettern mit.
+function renderMenu(){
+  $('#cats').innerHTML=INFO.menu.map((c,i)=>`<button class="${i===cat?'on':''}" onclick="jumpCat(${i})">${esc(c.name)}</button>`).join('');
+  $('#main').innerHTML=INFO.menu.map((c,ci)=>{const any=c.items.some(i=>PHOTOS.has(slug(i.name)));
+    return `<div class="sec wmenu" data-cat="${ci}"><h2>${esc(c.name)}</h2>${c.note?`<p class="n">${esc(c.note)}</p>`:''}${c.items.map(i=>{const n=cart.filter(x=>x.item===i.name).reduce((a,x)=>a+x.qty,0);
+    const sub=[i.note,i.choices.map(g=>g.options.join(', ')).join(' · ')].filter(Boolean).join(' — ');
+    return `<div class="mi" role="button" tabindex="0" data-n="${esc(i.name)}" onclick="openItem(this.dataset.n)">${photo(i.name,any)}<div class="t"><b>${esc(i.name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>${n?`<span class="inc">${n} ✓</span>`:''}<span class="p">${i.price==null?'':money(i.price)}</span></div>`}).join('')}</div>`}).join('')+'<div style="height:55vh"></div>';
+  showCat()}
+const headH=()=>document.querySelector('header').offsetHeight;
+function showCat(){const bs=[...document.querySelectorAll('#cats button')];bs.forEach((b,i)=>b.classList.toggle('on',i===cat));const b=bs[cat],c=$('#cats');
+  if(b)c.scrollTo({left:b.offsetLeft-(c.clientWidth-b.offsetWidth)/2,behavior:'smooth'})}
+let jumpT=0;
+function jumpCat(i){const s=document.querySelector(`.sec[data-cat="${i}"]`);if(!s)return;cat=i;showCat();jumpT=Date.now()+900;
+  scrollTo({top:s.getBoundingClientRect().top+scrollY-headH()-10,behavior:'smooth'})}
+let spyQ=false;
+addEventListener('scroll',()=>{if(spyQ||view!=='menu'||!INFO)return;spyQ=true;requestAnimationFrame(()=>{spyQ=false;if(Date.now()<jumpT)return;
+  const line=headH()+40;let cur=0;document.querySelectorAll('.sec[data-cat]').forEach(s=>{if(s.getBoundingClientRect().top<=line)cur=+s.dataset.cat});
+  if(cur!==cat){cat=cur;showCat()}})},{passive:true});
+function renderCart(){
+  if(!cart.length){$('#main').innerHTML='<div class="empty">Your order is empty.<br>Pick something from the menu'+(micOK()?' — or tap the microphone and say it, e.g.<br><i>&ldquo;two cokes no ice and a New York steak medium rare&rdquo;</i>':'.')+'</div>';return}
+  const miss1=cart.some(c=>needOf(c).length);
+  let tot=0,miss=false;cart.forEach(c=>{const it=itemOf(c.item);if(it&&it.price!=null)tot+=it.price*c.qty;else miss=true});
+  const sv=INFO.servers;if(pref&&!sv.some(s=>String(s.id)===pref&&s.available))pref='';
+  $('#main').innerHTML=`<div class="sec"><h2 style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px">Delivered to ${esc(INFO.table_name)} · Seat ${+INFO.seat}<button class="call" style="text-transform:none;letter-spacing:0" onclick="showSeats()">Change seat</button></h2>${cart.map((c,i)=>`<div class="row"><div class="t"><b>${esc(c.item)}</b><small>${esc([...Object.values(c.picks||{}),c.note].filter(Boolean).join(' · '))}</small>${needOf(c).map(g=>`<div class="need"><span>Choose ${esc(g.name.toLowerCase())}</span>${g.options.map(o=>`<button data-i="${i}" data-g="${esc(g.name)}" data-o="${esc(o)}" onclick="setPick(this)">${esc(o)}</button>`).join('')}</div>`).join('')}</div>
+      <button class="q" onclick="chg(${i},-1)">−</button><b>${+c.qty}</b><button class="q" onclick="chg(${i},1)">+</button></div>`).join('')}
+    <div class="row"><div class="t"><b>Total</b><small>Pay your server at the table${miss?' · some prices are added by your server':''}</small></div><b>${money(tot)}${miss?' +':''}</b></div></div>
+   <div class="sec"><div class="fld" style="border-top:0"><label>Choose your server</label>
+      <div class="opts"><button class="${pref?'':'on'}" onclick="setPref('')">Fastest available</button>${sv.map(s=>`<button class="${String(s.id)===pref?'on':''}" ${s.available?'':'disabled style="opacity:.4"'} onclick="setPref('${+s.id}')">${esc(s.name)}${s.available?'':`<small style="display:block;font-size:11px">${esc(s.why||'not available')}</small>`}</button>`).join('')}</div>
+      <small style="display:block;color:var(--dim);margin-top:8px">If your server is not available, the next free server brings your order.</small></div>
+    <div class="fld"><label>Ordering as</label><div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(gname)}</b><button class="call" onclick="signOut()">Not you?</button></div></div></div>
+   <button class="cta" id="send" ${sending||miss1?'disabled':''} onclick="sendOrder()">${sending?'Sending…':miss1?'Choose the missing options first':'Send order'}</button>
+   ${micOK()?'<p class="hint">Tap the microphone to add or change by voice: “add a coffee”, “remove the coke”, “make it three”.</p>':''}`;
+}
+const SL={received:'Received',cooking:'Being prepared',ready:'Ready — on its way',delivered:'Delivered'},STEP={received:1,cooking:2,ready:3,delivered:4};
+const IL={new:'waiting',cooking:'cooking',ready:'ready'};
+const fmtT=t=>new Date(t*1000).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+const fmtD=t=>{const d=new Date(t*1000),n=new Date();return d.toDateString()===n.toDateString()?'Today':d.toLocaleDateString([], {month:'short',day:'numeric'})};
+const waitOf=o=>{const s=Math.max(0,Math.floor(Date.now()/1000-skew-o.created));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const minTxt=m=>m<1?'under a minute':Math.round(m)+' min';
+function renderOrders(){
+  const os=hist.orders;if(!os.length){$('#main').innerHTML='<div class="empty">No orders yet.<br>Your orders and how long they took will show here.</div>';return}
+  const done=os.filter(o=>o.minutes!=null),avg=done.length?done.reduce((a,o)=>a+o.minutes,0)/done.length:null;
+  $('#main').innerHTML=`<div class="avg"><div><b>${os.length}</b>orders</div><div><b>${avg==null?'—':avg<1?'< 1 min':Math.round(avg)+' min'}</b>average wait</div><div><b>${done.length?(m=>m<1?'< 1 min':Math.round(m)+' min')(Math.min(...done.map(o=>o.minutes))):'—'}</b>fastest</div></div>`
+   +os.map(o=>`<div class="ord"><div class="h"><div><b>Order #${+o.id}</b><small>${fmtD(o.created)} · ${fmtT(o.created)} · ${esc(o.table_name)} · Seat ${+o.seat}</small></div><span class="badge ${esc(o.status)}">${SL[o.status]||esc(o.status)}</span></div>
+     ${o.status==='delivered'?'':`<div class="steps">${[1,2,3,4].map(i=>`<i class="${i<=STEP[o.status]?'on':''}"></i>`).join('')}</div>`}
+     ${o.items.map(i=>`<div class="it"><span>${+i.qty} × ${esc(i.item)}${i.note?`<small>${esc(i.note)}</small>`:''}</span>${o.status==='delivered'?'':`<span class="s ${esc(i.status)}">${IL[i.status]||''}</span>`}</div>`).join('')}
+     <div class="f"><span>${o.server?'Server: '+esc(o.server):'Server: next available'}${o.priced?' · '+money(o.total):''}</span>
+       <b>${o.minutes!=null?'Took '+minTxt(o.minutes):'<span class="w" data-o="'+(+o.id)+'">Waiting '+waitOf(o)+'</span>'}</b></div></div>`).join('');
+}
+setInterval(()=>{document.querySelectorAll('.w[data-o]').forEach(e=>{const o=hist.orders.find(o=>o.id==e.dataset.o);if(o)e.textContent='Waiting '+waitOf(o)})},1000);
+
+// ---------- Gericht waehlen ----------
+let pick=null;
+function openItem(name){const it=itemOf(name);if(!it)return;pick={item:name,qty:1,picks:{},note:'',mods:[]};drawSheet();$('#sheet').style.display='flex'}
+function drawSheet(){const it=itemOf(pick.item),need=it.choices.filter(g=>!pick.picks[g.name]);
+  $('#sheetIn').classList.add('white');
+  $('#sheetIn').innerHTML=`${(ps=>ps?`<img class="big" alt="" src="menu-photos/large/${ps}.jpg">`:'')([...Object.values(pick.picks).map(o=>[...PHOTOS].find(x=>x.startsWith(slug(it.name)+'-')&&('-'+x+'-').includes('-'+slug(o)+'-'))),slug(it.name)].find(x=>x&&PHOTOS.has(x)))}<div class="nm"><h3>${esc(it.name)}</h3>${it.price==null?'':`<b class="pr">${money(it.price)}</b>`}</div>${it.note?`<div class="sub">${esc(it.note)}</div>`:''}
+   ${it.choices.map(g=>`<div class="g" data-grp="${esc(g.name)}">${esc(g.name)} <em>choose one</em></div><div class="opts mods" role="radiogroup">${g.options.map(o=>`<button class="${pick.picks[g.name]===o?'on':''}" role="radio" aria-checked="${pick.picks[g.name]===o}" data-g="${esc(g.name)}" data-o="${esc(o)}" onclick="pick.picks[this.dataset.g]=this.dataset.o;keepNote();drawSheet()"><i class="cb rd"></i><span>${esc(o)}</span></button>`).join('')}</div>`).join('')}
+   ${[['Remove',(it.mods||{}).remove||[]],['Extras',(it.mods||{}).extra||[]]].filter(g=>g[1].length).map(g=>`<div class="g">${g[0]}</div><div class="opts mods">${g[1].map(m=>`<button class="${pick.mods.includes(m)?'on':''}" data-m="${esc(m)}" role="checkbox" aria-checked="${pick.mods.includes(m)}" onclick="togMod(this.dataset.m)"><i class="cb"></i><span>${esc(m)}</span></button>`).join('')}</div>`).join('')}
+   <div class="g">Special request</div><input id="pnote" maxlength="120" value="${esc(pick.note)}" placeholder="e.g. no onion, sauce on the side" class="pn" style="width:100%;border:0;border-radius:12px;background:var(--panel2);padding:11px 12px;outline:none">
+   <button class="cta cancel" style="background:none;color:var(--dim);font-weight:500" onclick="closeSheet()">Cancel</button>
+   <div class="obar"><div class="oq"><button class="q" aria-label="Less" onclick="keepNote();pick.qty=Math.max(1,pick.qty-1);drawSheet()">−</button><span>${+pick.qty}</span><button class="q" aria-label="More" onclick="keepNote();pick.qty=Math.min(20,pick.qty+1);drawSheet()">+</button></div>
+   ${need.length?`<button class="cta need" data-g="${esc(need[0].name)}" onclick="showNeed(this.dataset.g)">Choose ${esc(need[0].name.toLowerCase())}</button>`:`<button class="cta" onclick="addPick()">Add to my order</button>`}
+   <b class="ot">${it.price==null?'':money(it.price*pick.qty)}</b></div>`}
+function keepNote(){const e=$('#pnote');if(e)pick.note=e.value}
+// oranger Knopf "Choose side": zeigt die Auswahl, die noch fehlt
+function showNeed(g){const e=[...document.querySelectorAll('#sheetIn .g[data-grp]')].find(x=>x.dataset.grp===g);if(!e)return;e.scrollIntoView({behavior:'smooth',block:'center'});
+  const o=e.nextElementSibling;o.classList.remove('flash');void o.offsetWidth;o.classList.add('flash')}
+// Aenderungen per Knopf (No onion, Extra spicy ...); "Extra spicy" und "Not spicy" schliessen sich aus
+function togMod(m){keepNote();const i=pick.mods.indexOf(m);if(i>=0)pick.mods.splice(i,1);else{pick.mods.push(m);const x={'Extra spicy':'Not spicy','Not spicy':'Extra spicy','Extra sauce':'','Light ice':'Extra ice','Extra ice':'Light ice'}[m];
+  const also=m==='No ice'?['Light ice','Extra ice']:(m==='Light ice'||m==='Extra ice')?['No ice',x]:[x];pick.mods=pick.mods.filter(y=>!also.includes(y))}drawSheet()}
+function closeSheet(){$('#sheet').style.display='none';$('#sheetIn').classList.remove('white');pick=null}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+function addPick(){keepNote();pick.note=[...pick.mods,pick.note.trim()].filter(Boolean).join(', ').slice(0,280);const k=JSON.stringify([pick.item,pick.picks,pick.note.trim()]);const ex=cart.find(c=>JSON.stringify([c.item,c.picks,c.note])===k);
+  if(ex)ex.qty+=pick.qty;else cart.push({item:pick.item,qty:pick.qty,picks:pick.picks,note:pick.note.trim()});saveCart();closeSheet();toast('Added to your order');render()}
+const needOf=c=>{const it=itemOf(c.item);return it?it.choices.filter(g=>!(c.picks||{})[g.name]):[]};
+function mergeSame(){for(let i=0;i<cart.length;i++)for(let j=cart.length-1;j>i;j--)if(JSON.stringify([cart[i].item,cart[i].picks,cart[i].note])===JSON.stringify([cart[j].item,cart[j].picks,cart[j].note])){cart[i].qty+=cart[j].qty;cart.splice(j,1)}}
+function setPick(b){const c=cart[+b.dataset.i];if(!c)return;c.picks=Object.assign({},c.picks,{[b.dataset.g]:b.dataset.o});mergeSame();saveCart();render()}
+function setPref(v){pref=v;store.set('fp_pref',pref);render()}
+function chg(i,d){cart[i].qty+=d;if(cart[i].qty<1)cart.splice(i,1);saveCart();render()}
+
+// ---------- Sprachbestellung (wie in der Kellner-App): Tippen startet, erneutes Tippen beendet ----------
+// In der Android-App nimmt die App selbst auf (window.Android); im Browser ueber getUserMedia (nur https/localhost).
+const NAT=!!(window.Android&&window.Android.startRec);
+const VOICE=false;                      // 2026-12-04: Mikrofon-Knopf auf Wunsch entfernt; true schaltet die Sprachbestellung wieder ein
+const micOK=()=>VOICE&&(NAT||!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.isSecureContext));
+const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+      STOP='<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>';
+let rec=false,recTok=0,recT0=0,recIv=null,natParts=[],webRec=null,recLines='';
+function wavOfBytes(parts){const n=parts.reduce((a,p)=>a+p.length,0),b=new Uint8Array(44+n),v=new DataView(b.buffer);
+  const w=(o,s)=>{for(let i=0;i<s.length;i++)b[o+i]=s.charCodeAt(i)};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n,true);let o=44;for(const p of parts){b.set(p,o);o+=p.length}
+  return new Blob([b],{type:'audio/wav'})}
+const b64u=s=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u};
+const f32=ch=>ch.map(c=>{const p=new Int16Array(c.length);for(let i=0;i<c.length;i++)p[i]=Math.max(-1,Math.min(1,c[i]))*32767;return new Uint8Array(p.buffer)});
+const cartTxt=c=>c.length?c.map(x=>x.qty+' × '+x.item+([...Object.values(x.picks||{}),x.note].filter(Boolean).length?' ('+[...Object.values(x.picks||{}),x.note].filter(Boolean).join(', ')+')':'')).join(' · '):'';
+function micUI(state){const m=$('#mic'),l=$('#live');m.style.display=micOK()&&INFO?'flex':'none';m.className=state||'';m.innerHTML=state==='rec'?STOP:MIC;
+  l.style.display=state?'flex':'none';l.className=state||'';clearInterval(recIv);
+  if(state==='rec'){const tick=()=>{const s=Math.floor((Date.now()-recT0)/1000);$('#liveT').textContent='● Listening '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' — tap the red button when done'};tick();recIv=setInterval(tick,250)}
+  if(state==='busy')$('#liveT').textContent='Understanding…'}
+function showLive(d){$('#liveH').textContent=d.heard||'';$('#liveC').textContent=cartTxt(d.cart||[])}
+async function recStart(){if(rec||!INFO)return;
+  if(NAT){if(!window.Android.startRec()){toast('Microphone not available — allow it and try again');return}natParts=[]}
+  else{try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
+      const ctx=new AudioContext({sampleRate:16000}),src=ctx.createMediaStreamSource(stream),node=ctx.createScriptProcessor(4096,1,1),chunks=[];
+      node.onaudioprocess=e=>chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));src.connect(node);node.connect(ctx.destination);webRec={stream,ctx,node,chunks}}
+    catch(e){toast('Microphone not available');return}}
+  rec=true;recT0=Date.now();recLines='&lines='+encodeURIComponent(JSON.stringify(cart));showLive({heard:'',cart});micUI('rec');
+  const tok=++recTok,LQ=recLines,snap=()=>{if(NAT){const s=window.Android.recChunk();if(s)natParts.push(b64u(s));return natParts.length?wavOfBytes(natParts):null}return webRec&&webRec.chunks.length?wavOfBytes(f32(webRec.chunks)):null};
+  (async()=>{let fails=0;while(rec&&tok===recTok){await new Promise(r=>setTimeout(r,300));if(!rec||tok!==recTok)break;const blob=snap();if(!blob||blob.size<16000)continue;
+      try{const r=await fetch('/api/player/voice/live?'+sq()+LQ,{method:'POST',body:blob});if(!r.ok){if(++fails>=3)break;continue}const d=await r.json();fails=0;if(!rec||tok!==recTok)break;if(!d.busy)showLive(d)}
+      catch(e){if(++fails>=3)break}}})()}
+function recStop(){if(!rec)return;rec=false;const LQ=recLines;micUI('busy');
+  if(NAT){window.onNativeRec=b64=>{const u=b64u(b64);if(u.length<4000){micUI('');toast('Too short — tap, speak, then tap again');return}recSend(new Blob([u],{type:'audio/wav'}),LQ)};window.Android.stopRec();return}
+  const w=webRec;webRec=null;w.node.disconnect();w.stream.getTracks().forEach(t=>t.stop());w.ctx.close();
+  if(w.chunks.length<2){micUI('');toast('Too short — tap, speak, then tap again');return}recSend(wavOfBytes(f32(w.chunks)),LQ)}
+async function recSend(blob,LQ){
+  try{let r;try{r=await fetch('/api/player/voice?'+sq()+LQ,{method:'POST',body:blob})}catch(e){throw new Error('No connection — please try again')}
+    if(!r.ok){let d='';try{d=(await r.json()).detail||''}catch(e){}throw new Error(typeof d==='string'&&d?d:'Speech recognition is not available')}
+    applyVoice(await r.json())}
+  catch(e){toast(e.message+' — use the menu')}finally{if(!rec)micUI('')}}
+function applyVoice(d){const before=JSON.stringify(cart);cart=(d.cart||[]).filter(c=>itemOf(c.item));saveCart();view='cart';render();scrollTo(0,document.body.scrollHeight);
+  const msg=[];if((d.blocked||[]).length)msg.push('Beer, wine and cocktails: please ask your server');
+  if(JSON.stringify(cart)===before&&!msg.length)msg.push(d.heard?'Nothing understood — try again or use the menu':'Nothing heard — try again');
+  else if((d.unmatched||[]).length)msg.push('Not understood: '+d.unmatched.slice(0,4).join(', '));
+  if(msg.length)toast(msg.join(' · '))}
+$('#mic').onclick=()=>{if($('#mic').classList.contains('busy'))return;rec?recStop():recStart()};
+window.appBack=()=>{if($('#sheet').style.display==='flex'){closeSheet();return true}if(view==='games'||view!=='home'){view='home';render();return true}return false};
+
+// ---------- Senden / Verlauf / Rufen ----------
+let cid=null;
+async function sendOrder(){if(sending||!cart.length)return;sending=true;render();cid=cid||DEV.slice(0,8)+'-'+Date.now().toString(36);
+  try{const r=await api('POST','/api/player/orders',{table:SEAT.t,seat:SEAT.s,device:DEV,name:gname.trim(),server:pref?+pref:null,client_id:cid,
+      items:cart.map(c=>({item:c.item,qty:c.qty,note:c.note,picks:c.picks}))});
+    cart=[];saveCart();cid=null;view='orders';toast(r.wanted&&r.server?r.wanted+' is not available — '+r.server+' will bring your order':r.server?'Order sent — '+r.server+' will bring it':'Order sent');await loadHist()}
+  catch(e){toast(e.message)}finally{sending=false;render()}}
+async function loadHist(){try{const h=await api('GET','/api/player/orders?device='+DEV);skew=Date.now()/1000-h.now;
+    const was=hist.orders.filter(o=>o.status!=='delivered').map(o=>o.id+o.status).join(),now=h.orders.filter(o=>o.status!=='delivered').map(o=>o.id+o.status).join();
+    const ready=h.orders.find(o=>o.status==='ready'&&!(hist.orders.find(x=>x.id===o.id)||{}).status!==undefined&&(hist.orders.find(x=>x.id===o.id)||{}).status!=='ready');
+    hist=h;if(ready&&hist.orders.length)toast('Order #'+ready.id+' is ready — on its way');if(view==='orders'||was!==now)render()}catch(e){}}
+$('#bCall').onclick=async()=>{try{await api('POST','/api/player/call?'+sq());toast('Your server has been called')}catch(e){toast(e.message)}};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render();scrollTo(0,0);if(view==='orders')loadHist();if(view==='cart')loadInfo();if(view==='home')loadGames()});
+async function loadInfo(){try{INFO=await api('GET','/api/player/info?'+sq());render();if(!rec&&!$('#mic').classList.contains('busy'))micUI('')}catch(e){if(!INFO)$('#main').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
+// ---------- Anmelden mit Namen, dann Tisch und Platz waehlen ----------
+let timer=null,TABLES=null,pickT=null;
+const chrome=on=>{document.querySelector('nav').style.display=on?'':'none';$('#bCall').style.display=on?'':'none';$('#cats').style.display=on&&view==='menu'?'flex':'none';if(!on)$('#mic').style.display='none'};
+function showLogin(){INFO=null;clearInterval(timer);chrome(false);document.querySelector('header').style.display='';$('#hT').textContent='Fortune Poker';$('#hS').textContent='Welcome';$('#hS').onclick=null;
+  $('#main').innerHTML=`<div class="sec"><div class="fld" style="border-top:0"><label>Your name</label><input id="lname" maxlength="30" autocomplete="given-name" placeholder="Name your server will call" value="${esc(gname)}"></div></div>
+    <button class="cta" id="lgo">Continue</button><p class="hint">Your orders are brought to your seat. You pay your server.</p>`;
+  const go=()=>{const n=$('#lname').value.replace(/\s+/g,' ').trim();if(!n){toast('Please enter your name');return}gname=n;store.set('fp_name',n);boot()};
+  $('#lgo').onclick=go;$('#lname').onkeydown=e=>{if(e.key==='Enter')go()}}
+function signOut(){gname='';store.set('fp_name','');showLogin()}
+async function showSeats(){INFO=null;clearInterval(timer);chrome(false);document.querySelector('header').style.display='';$('#hT').textContent='Hi '+gname;$('#hS').textContent='Not you? Change name';$('#hS').onclick=signOut;
+  if(!TABLES){$('#main').innerHTML='<div class="empty">Loading…</div>';try{TABLES=await api('GET','/api/player/tables')}catch(e){$('#main').innerHTML=`<div class="empty">${esc(e.message)}<button class="cta" style="margin-top:18px" onclick="showSeats()">Try again</button></div>`;return}}
+  const t=TABLES.find(x=>x.id===pickT),grid='display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:4px 16px 16px',btn='border:0;border-radius:14px;padding:16px 4px;background:var(--panel2);font-weight:700;font-size:18px';
+  $('#main').innerHTML=t?`<div class="sec"><h2>${esc(t.name)} — which seat?</h2><p class="n">Choose your seat number.</p><div style="${grid}">${Array.from({length:t.seats},(_,i)=>`<button style="${btn}" onclick="chooseSeat(${+t.id},${i+1})">${i+1}</button>`).join('')}</div></div>
+      <button class="cta" style="background:none;color:var(--dim);font-weight:500" onclick="pickT=null;showSeats()">Back to tables</button>`
+    :`<div class="sec"><h2>Where are you sitting?</h2><p class="n">Choose your table.</p><div style="${grid}">${TABLES.map(x=>`<button style="${btn}" data-id="${+x.id}" onclick="pickT=+this.dataset.id;showSeats()">${esc(String(x.name).replace(/^table\s*/i,''))}</button>`).join('')}</div></div>`;
+  scrollTo(0,0)}
+function chooseSeat(t,s){SEAT={t,s};store.set('fp_seat',JSON.stringify(SEAT));pickT=null;boot();
+  // offene Bestellungen ziehen mit an den neuen Platz (Kueche und Bedienung sehen ihn sofort)
+  api('POST','/api/player/seat',{table:t,seat:s,device:DEV}).then(r=>{if(r.moved){toast(r.moved>1?r.moved+' open orders moved to your new seat':'Your open order moved to your new seat');loadHist()}}).catch(e=>toast('Could not move your open orders — please tell your server'))}
+function boot(){if(!gname.trim()){showLogin();return}if(!SEAT.t||!SEAT.s){showSeats();return}
+  chrome(true);view='home';loadGames();
+  $('#main').innerHTML='<div class="empty">Loading…</div>';
+  api('GET','/api/player/info?'+sq()).then(i=>{INFO=i;render();micUI('')}).catch(e=>{if(/unknown seat/i.test(e.message)){SEAT={};store.set('fp_seat','{}');showSeats()}else $('#main').innerHTML=`<div class="empty">${esc(e.message)}<button class="cta" style="margin-top:18px" onclick="boot()">Try again</button></div>`});
+  loadHist();clearInterval(timer);timer=setInterval(()=>{if(!document.hidden&&INFO)loadHist()},5000)}
+// Menue (drei Striche) unten rechts: alles, was nicht auf der Startseite steht
+function openMore(){if(!INFO)return;pick=null;
+  const row=(label,sub,fn)=>`<button class="dbtn slim" style="margin-bottom:8px;background:var(--panel2)" onclick="closeSheet();${fn}"><span class="dt"><b>${label}</b><small>${sub}</small></span><span class="dn" style="font-size:22px">›</span></button>`;
+  $('#sheetIn').innerHTML=`<h3 style="margin-bottom:14px">Menu</h3>
+    ${row('Live games','Tables running and waiting lists',"go('games')")}
+    ${row('Food menu','Order to your seat',"go('menu')")}
+    ${row('Call server','Ask a server to come to your seat',"$('#bCall').click()")}
+    ${row('Change seat',esc(INFO.table_name)+' · Seat '+(+INFO.seat),'showSeats()')}
+    ${row('Change name','Signed in as '+esc(gname),'signOut()')}
+    <button class="cta" style="background:none;color:var(--dim);font-weight:500" onclick="closeSheet()">Close</button>`;
+  $('#sheet').style.display='flex'}
+$('#bMore').onclick=openMore;
+boot();
+// Startbild nach der Animation ausblenden (Tippen ueberspringt es)
+(()=>{const s=$('#splash'),end=()=>{s.classList.add('out');setTimeout(()=>s.remove(),600)};s.onclick=end;setTimeout(end,matchMedia('(prefers-reduced-motion:reduce)').matches?900:2600)})();
+</script>
+</body>
+</html>
