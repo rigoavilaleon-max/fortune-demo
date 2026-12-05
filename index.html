@@ -447,7 +447,7 @@ function renderCart(){
        <div class="stp"><button aria-label="Less" onclick="chg(${i},-1)">${c.qty>1?'−':'&#10005;'}</button><span>${+c.qty}</span><button aria-label="More" onclick="chg(${i},1)">+</button></div></div>
        <b class="p">${it&&it.price!=null?money(it.price*c.qty):''}</b></div>`}).join('')}
      <button class="omore" onclick="go('menu')">+ Add more items</button>
-     <div class="otot"><div><b>Total</b><small>Pay your server at the table${miss?' · some prices are added by your server':''}</small></div><b class="sum">${money(tot)}</b></div>${toGo?'<p class="onote warn"><b>To Go order: the 50% player discount does not apply.</b> You pay the full menu price.</p>':'<p class="onote"><b>Players get 50% off food.</b> Alcoholic drinks are not included. The discount does not apply to To Go orders.</p>'}</div>
+     <div class="otot"><div><b>Total</b><small>Pay your server at the table${miss?' · some prices are added by your server':''}</small></div><b class="sum">${money(tot)}</b></div>${toGo?'<p class="onote warn"><b>To Go order: the 50% player discount does not apply.</b> You pay the full menu price.</p>':'<p class="onote"><b>Players get 50% off food.</b> The discount will be reflected at payout time. Alcoholic drinks are not included, and it does not apply to To Go orders.</p>'}</div>
    <div class="sendbg"></div><button class="cta" id="send" ${sending||miss1?'disabled':''} onclick="sendOrder()">${sending?'Sending…':miss1?'Choose the missing options first':'Send order'}</button>
    ${micOK()?'<p class="hint">Tap the microphone to add or change by voice: “add a coffee”, “remove the coke”, “make it three”.</p>':''}`;
 }
