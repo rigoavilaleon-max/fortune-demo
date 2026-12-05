@@ -661,7 +661,7 @@ function boot(){if(!tok||!gname.trim()){showLogin();return}if(!meOk){api('GET','
 const MAPURL='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Fortune Poker Room, Renton, WA');
 function openMap(){if(window.Android)location.href=MAPURL;else window.open(MAPURL,'_blank','noopener')}
 // Entwickler-Info: E-Mail und Telefon sind noch leer und werden hier eingetragen
-const DEVINFO={name:'Rigoberto Avila',email:'',phone:''};
+const DEVINFO={name:'Rigoberto Avila',email:'rigoavilaleon@gmail.com',phone:'(425) 375-1947'};
 function openDev(){pick=null;$('#sheetIn').classList.add('more');const v=x=>x?esc(x):'<i>Not added yet</i>';
   $('#sheetIn').innerHTML=`<div class="mlogo"><img src="assets/logo.png" alt="Fortune Poker"></div><h3 style="margin-bottom:14px">Developer info</h3>
     <div class="dinfo"><div><small>Name</small><b>${v(DEVINFO.name)}</b></div><div><small>Email</small><b>${v(DEVINFO.email)}</b></div><div><small>Phone</small><b>${v(DEVINFO.phone)}</b></div></div>
