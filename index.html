@@ -487,7 +487,7 @@ function renderCart(){
   // Mein Auftrag: weisse Karte wie die Speisekarte (Foto, Name, Preis, Menge), Summe darunter; die Bedienung waehlt der Server (schnellste freie)
   if(!cart.length){$('#main').innerHTML=`<div class="oempty"><div class="ic">&#128722;</div><b>Your order is empty</b><p>${micOK()?'Pick something from the menu, or tap the microphone and say it.':'Pick something from the menu to get started.'}</p><button class="cta wht" onclick="go('menu')">Browse the menu</button></div>`;return}
   const miss1=cart.some(c=>needOf(c).length);
-  let tot=0,miss=false;cart.forEach(c=>{const it=itemOf(c.item);if(it&&it.price!=null)tot+=it.price*c.qty;else miss=true});
+  let tot=0,miss=false;cart.forEach(c=>{const it=itemOf(c.item);if(it&&it.price!=null)tot+=it.price*c.qty;else if(!isDrinkItem(c.item))miss=true});
   if(pref){pref='';store.set('fp_pref','')}
   const n=cartN();
   $('#main').innerHTML=`<div class="ohead"><div><small>${toGo?'To go · brought to':'Delivered to'}</small><b>${esc(INFO.table_name)} · Seat ${+INFO.seat}</b></div><button onclick="showSeats()">Change seat</button></div>
@@ -495,7 +495,7 @@ function renderCart(){
    <div class="ocard"><div class="otitle"><b>My order</b>${toGo?'<em class="gotag">TO GO</em>':''}<span>${n} item${n===1?'':'s'}</span></div>${cart.map((c,i)=>{const it=itemOf(c.item),sub=[...Object.values(c.picks||{}),c.note].filter(Boolean).join(' · ');
      return `<div class="oi">${photo(c.item,true)}<div class="t"><b>${esc(c.item)}</b>${sub?`<small>${esc(sub)}</small>`:''}${needOf(c).map(g=>`<div class="need"><span>Choose ${esc(g.name.toLowerCase())}</span>${g.options.map(o=>`<button data-i="${i}" data-g="${esc(g.name)}" data-o="${esc(o)}" onclick="setPick(this)">${esc(o)}</button>`).join('')}</div>`).join('')}
        <div class="stp"><button aria-label="Less" onclick="chg(${i},-1)">${c.qty>1?'−':'&#10005;'}</button><span>${+c.qty}</span><button aria-label="More" onclick="chg(${i},1)">+</button></div></div>
-       <b class="p">${it&&it.price!=null?money(it.price*c.qty):''}</b></div>`}).join('')}
+       <b class="p">${it&&it.price!=null?money(it.price*c.qty):isDrinkItem(c.item)?'Free':''}</b></div>`}).join('')}
      <button class="omore" onclick="go('menu')">+ Add more items</button>
      <div class="otot"><div><b>Total</b><small>Pay your server at the table${miss?' · some prices are added by your server':''}</small></div><b class="sum">${money(tot)}</b></div>${toGo?'<p class="onote warn"><b>To Go order: the 50% player discount does not apply.</b> You pay the full menu price.</p>':'<p class="onote"><b>Players get 50% off food.</b> The discount will be reflected at payout time. Alcoholic drinks are not included, and it does not apply to To Go orders.</p>'}${INFO.geo?(geoOff?'<p class="onote dev"><b>Developer: location check is off.</b> Orders can be sent from anywhere on this phone.</p>':'<p class="onote"><b>Orders can only be placed at Fortune Poker.</b> Your location is checked when you send the order.</p>'):''}</div>
    <div class="sendbg"></div><button class="cta" id="send" ${sending||miss1?'disabled':''} onclick="sendOrder()">${sending?'Sending…':miss1?'Choose the missing options first':'Send order'}</button>
@@ -542,10 +542,10 @@ function renderOrders(){
   const done=os.filter(o=>o.minutes!=null),avg=done.length?done.reduce((a,o)=>a+o.minutes,0)/done.length:null;
   $('#main').innerHTML=`<div class="avg"><div><b>${os.length}</b>orders</div><div><b>${avg==null?'—':avg<1?'< 1 min':Math.round(avg)+' min'}</b>average wait</div><div><b>${done.length?(m=>m<1?'< 1 min':Math.round(m)+' min')(Math.min(...done.map(o=>o.minutes))):'—'}</b>fastest</div></div>`
    +os.map(o=>{const open=ordOpen(o),n=o.items.reduce((a,i)=>a+(+i.qty||0),0);
-    return `<div class="ord ${open?'open':'shut'}"><button class="h" aria-expanded="${open}" onclick="togOrd(${+o.id})"><div><b>${fmtD(o.created)} · ${fmtT(o.created)}${isGo(o)?TGO:''}</b><small>Order #${+o.id} · ${n} item${n===1?'':'s'}${o.priced?' · '+money(o.total):''}</small></div><span class="badge ${esc(o.status)}">${SL[o.status]||esc(o.status)}</span><i class="chev"></i></button>
+    return `<div class="ord ${open?'open':'shut'}"><button class="h" aria-expanded="${open}" onclick="togOrd(${+o.id})"><div><b>${fmtD(o.created)} · ${fmtT(o.created)}${isGo(o)?TGO:''}</b><small>Order #${+o.id} · ${n} item${n===1?'':'s'}' · '+money(o.total)}</small></div><span class="badge ${esc(o.status)}">${SL[o.status]||esc(o.status)}</span><i class="chev"></i></button>
      ${open?`${o.status==='delivered'?'':`<div class="steps">${[1,2,3,4].map(i=>`<i class="${i<=STEP[o.status]?'on':''}"></i>`).join('')}</div>`}
-     ${o.items.map(i=>`<div class="it"><span>${+i.qty} × ${esc(i.item)}${noGo(i.note)?`<small>${esc(noGo(i.note))}</small>`:''}${i.unit!=null&&i.qty>1?`<small>${money(i.unit)} each</small>`:''}</span><span class="pr"><b>${i.unit!=null?money(i.unit*i.qty):'&mdash;'}</b>${o.status==='delivered'?'':`<span class="s ${esc(i.status)}">${ilab(i)}</span>`}</span></div>`).join('')}
-     <div class="it tot"><span>Total${o.priced?'':'<small>Some prices are added by your server</small>'}</span><b>${money(o.total)}</b></div>
+     ${o.items.map(i=>`<div class="it"><span>${+i.qty} × ${esc(i.item)}${noGo(i.note)?`<small>${esc(noGo(i.note))}</small>`:''}${i.unit!=null&&i.qty>1?`<small>${money(i.unit)} each</small>`:''}</span><span class="pr"><b>${i.unit!=null?money(i.unit*i.qty):isDrinkItem(i.item)?'Free':'&mdash;'}</b>${o.status==='delivered'?'':`<span class="s ${esc(i.status)}">${ilab(i)}</span>`}</span></div>`).join('')}
+     <div class="it tot"><span>Total${o.items.every(i=>i.unit!=null||isDrinkItem(i.item))?'':'<small>Some prices are added by your server</small>'}</span><b>${money(o.total)}</b></div>
      <div class="f"><span>${esc(o.table_name)} · Seat ${+o.seat} · ${o.server?'Server: '+esc(o.server):'Server: next available'}</span>
        <b>${o.minutes!=null?'Took '+minTxt(o.minutes):'<span class="w" data-o="'+(+o.id)+'">Waiting '+waitOf(o)+'</span>'}</b></div>
      ${o.status==='received'?`<p class="cnote">Cancel now if you need to change something: the items go back to My order so you can edit and send again. As soon as the kitchen starts, cancelling is no longer possible.</p>`:''}
