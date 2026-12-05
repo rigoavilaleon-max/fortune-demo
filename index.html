@@ -210,6 +210,23 @@ main.home{padding-bottom:12px;padding-top:calc(16px + env(safe-area-inset-top))}
 .otot b{font-size:17px}.otot small{display:block;color:#666;font-size:12.5px;margin-top:2px}.otot .sum{font-size:28px;font-weight:800}
 .oempty{text-align:center;border-radius:22px;padding:34px 22px 24px;background:linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14)}
 .oempty .ic{font-size:44px;line-height:1}.oempty b{display:block;font-size:21px;margin-top:10px}.oempty p{color:rgba(255,255,255,.72);margin:8px 0 18px}
+/* Hamburger-Menue im Gruen/Gold der App */
+#sheet .in.more{background:linear-gradient(180deg,#125233,#07281a);border-top:1px solid rgba(240,215,138,.5);box-shadow:0 -12px 34px rgba(0,0,0,.55);color:#fff}
+#sheet .in.more h3{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#f0d78a;margin:2px 4px 14px}
+#sheet .in.more .dbtn{background:linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,.03))!important;border:1px solid rgba(240,215,138,.28);border-radius:18px;margin-bottom:10px!important;color:#fff}
+#sheet .in.more .dbtn b{color:#fff}#sheet .in.more .dbtn small{color:rgba(255,255,255,.7)}#sheet .in.more .dbtn .dn{color:#f0d78a}
+#sheet .in.more .dbtn:active{background:linear-gradient(160deg,#f3dc9c,#d9b463 38%,#b8893a 72%,#e2c27a)!important}#sheet .in.more .dbtn:active b,#sheet .in.more .dbtn:active small,#sheet .in.more .dbtn:active .dn{color:#2a1c05}
+#sheet .in.more .cta{color:#f0d78a!important;font-weight:700!important;border:1px solid rgba(240,215,138,.55);border-radius:999px;width:auto;margin:8px auto 0;padding:10px 34px}
+/* Call server: dunkles Glas mit Goldrand, goldenes Symbol der Bedienung */
+.sv{width:1em;height:1em;flex:none}
+.dbtn.callb{position:relative;overflow:hidden;background:linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,.03)),rgba(6,26,16,.82);border:1px solid rgba(240,215,138,.6);box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 22px rgba(240,215,138,.16),inset 0 1px 0 rgba(255,255,255,.14);gap:12px}
+.dbtn.callb:after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,240,190,.20),transparent);transform:skewX(-18deg);animation:cshine 4.5s ease-in-out infinite}
+.dbtn.callb .di{width:50px;height:50px;border-radius:50%;background:linear-gradient(160deg,#f3dc9c,#d9b463 40%,#b8893a);color:#2a1c05;font-size:28px;box-shadow:0 4px 12px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.55)}
+.dbtn.callb b{color:#fff;letter-spacing:.01em}.dbtn.callb small{color:#f0d78a}
+.dbtn.callb:active{transform:scale(.98)}
+#bCall{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(160deg,#f3dc9c,#d9b463 40%,#b8893a);color:#2a1c05;font-weight:800;font-size:14px;padding:8px 14px 8px 10px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5)}#bCall .sv{font-size:19px}
+@keyframes cshine{0%,55%{left:-60%}100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.dbtn.callb:after{animation:none;display:none}}
 .gback{display:block;margin:16px auto 0;border:1px solid rgba(240,215,138,.55);background:none;color:#f0d78a;font-weight:700;font-size:16px;border-radius:999px;padding:11px 34px}
 .wtxt{display:inline-block;padding:8px 14px;border-radius:18px;background:#174a2c;color:#fff;font-weight:700}.wnone{color:#555;font-style:italic;align-self:center}
 .hint{color:var(--dim);font-size:13px;text-align:center;margin:10px 0 0}
@@ -254,7 +271,7 @@ main.home{padding-bottom:12px;padding-top:calc(16px + env(safe-area-inset-top))}
 <div id="splash" aria-hidden="true"><div class="deck"><div class="cd b"><i>A♠</i>♠</div><div class="cd r"><i>K♥</i>♥</div><div class="cd b"><i>Q♣</i>♣</div><div class="cd r"><i>J♦</i>♦</div>
   <img class="lg" src="assets/logo.png" alt=""><div class="shine"></div></div><p>Order to your seat</p></div>
 <div id="app">
-  <header><div class="r"><div class="hl"><img id="hL" src="assets/logo.png" alt="Fortune Poker" style="display:none"><div><h1 id="hT">Fortune Poker</h1><small id="hS" style="text-decoration:underline">Order to your seat</small></div></div><button class="call" id="bCall">Call server</button></div>
+  <header><div class="r"><div class="hl"><img id="hL" src="assets/logo.png" alt="Fortune Poker" style="display:none"><div><h1 id="hT">Fortune Poker</h1><small id="hS" style="text-decoration:underline">Order to your seat</small></div></div><button class="call" id="bCall"><svg class="sv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="5.5" r="3"/><path d="M2 21v-3.5a5.5 5.5 0 0 1 8.5-4.600"/><path d="M11.5 17h11"/><path d="M13 17a4 4 0 0 1 8 0"/><path d="M17 11.5V13"/><path d="M9.5 15.5l2 1.5"/></svg>Call server</button></div>
     <div class="cats" id="cats"></div></header>
   <main id="main"><div class="empty">Loading…</div></main>
 </div>
@@ -346,7 +363,7 @@ function renderHome(){
     <div class="dlogo"><img src="assets/logo.png" alt="Fortune Poker"></div>
     <button class="dbtn games" onclick="go('games')"><span class="di">♠</span><span class="dt"><b>Live games</b><small>${esc(sub)}</small></span><span class="dn">${g?g.waiting:''}<small>${g?'waiting':''}</small></span></button>
     <div class="drow"><button class="dbtn gold" onclick="go('menu')"><span class="di">🍽</span><span class="dt"><b>Food menu</b><small>${n?n+' in your order':'Order to your seat'}</small></span></button>
-      <button class="dbtn" onclick="$('#bCall').click()"><span class="di">🔔</span><span class="dt"><b>Call server</b><small>To your seat</small></span></button></div>
+      <button class="dbtn callb" onclick="$('#bCall').click()"><span class="di"><svg class="sv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="5.5" r="3"/><path d="M2 21v-3.5a5.5 5.5 0 0 1 8.5-4.600"/><path d="M11.5 17h11"/><path d="M13 17a4 4 0 0 1 8 0"/><path d="M17 11.5V13"/><path d="M9.5 15.5l2 1.5"/></svg></span><span class="dt"><b>Call server</b><small>To your seat</small></span></button></div>
   </div>`}
 function renderGames(){
   // Eigene, moderne Tafel (dunkles Glas, Gold): Kennzahlen oben, ein Feld je Spiel, Wartelisten als Zeilen - ohne die Bilder der Webseite
@@ -397,7 +414,7 @@ function renderCart(){
        <div class="stp"><button aria-label="Less" onclick="chg(${i},-1)">${c.qty>1?'−':'&#10005;'}</button><span>${+c.qty}</span><button aria-label="More" onclick="chg(${i},1)">+</button></div></div>
        <b class="p">${it&&it.price!=null?money(it.price*c.qty):''}</b></div>`}).join('')}
      <button class="omore" onclick="go('menu')">+ Add more items</button>
-     <div class="otot"><div><b>Total</b><small>Pay your server at the table${miss?' · some prices are added by your server':''}</small></div><b class="sum">${money(tot)}${miss?' +':''}</b></div></div>
+     <div class="otot"><div><b>Total</b><small>Pay your server at the table${miss?' · some prices are added by your server':''}</small></div><b class="sum">${money(tot)}</b></div></div>
    <div class="sendbg"></div><button class="cta" id="send" ${sending||miss1?'disabled':''} onclick="sendOrder()">${sending?'Sending…':miss1?'Choose the missing options first':'Send order'}</button>
    ${micOK()?'<p class="hint">Tap the microphone to add or change by voice: “add a coffee”, “remove the coke”, “make it three”.</p>':''}`;
 }
@@ -440,7 +457,7 @@ function showNeed(g){const e=[...document.querySelectorAll('#sheetIn .g[data-grp
 // Aenderungen per Knopf (No onion, Extra spicy ...); "Extra spicy" und "Not spicy" schliessen sich aus
 function togMod(m){keepNote();const i=pick.mods.indexOf(m);if(i>=0)pick.mods.splice(i,1);else{pick.mods.push(m);const x={'Extra spicy':'Not spicy','Not spicy':'Extra spicy','Extra sauce':'','Light ice':'Extra ice','Extra ice':'Light ice'}[m];
   const also=m==='No ice'?['Light ice','Extra ice']:(m==='Light ice'||m==='Extra ice')?['No ice',x]:[x];pick.mods=pick.mods.filter(y=>!also.includes(y))}drawSheet()}
-function closeSheet(){$('#sheet').style.display='none';$('#sheetIn').classList.remove('white');pick=null}
+function closeSheet(){$('#sheet').style.display='none';$('#sheetIn').classList.remove('white','more');pick=null}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 function addPick(){keepNote();pick.note=[...pick.mods,pick.note.trim()].filter(Boolean).join(', ').slice(0,280);const k=JSON.stringify([pick.item,pick.picks,pick.note.trim()]);const ex=cart.find(c=>JSON.stringify([c.item,c.picks,c.note])===k);
   if(ex)ex.qty+=pick.qty;else cart.push({item:pick.item,qty:pick.qty,picks:pick.picks,note:pick.note.trim()});const nm=pick.item;saveCart();closeSheet();toast('Added to your order');render();toDrinks(nm)}
@@ -577,7 +594,7 @@ function boot(){if(!tok||!gname.trim()){showLogin();return}if(!meOk){api('GET','
   api('GET','/api/player/info?'+sq()).then(i=>{INFO=i;render();micUI('')}).catch(e=>{if(/unknown seat/i.test(e.message)){SEAT={};store.set('fp_seat','{}');showSeats()}else $('#main').innerHTML=`<div class="empty">${esc(e.message)}<button class="cta" style="margin-top:18px" onclick="boot()">Try again</button></div>`});
   loadHist();clearInterval(timer);timer=setInterval(()=>{if(!document.hidden&&INFO)loadHist()},5000)}
 // Menue (drei Striche) unten rechts: alles, was nicht auf der Startseite steht
-function openMore(){if(!INFO)return;pick=null;
+function openMore(){if(!INFO)return;pick=null;$('#sheetIn').classList.add('more');
   const row=(label,sub,fn)=>`<button class="dbtn slim" style="margin-bottom:8px;background:var(--panel2)" onclick="closeSheet();${fn}"><span class="dt"><b>${label}</b><small>${sub}</small></span><span class="dn" style="font-size:22px">›</span></button>`;
   $('#sheetIn').innerHTML=`<h3 style="margin-bottom:14px">Menu</h3>
     ${row('Live games','Tables running and waiting lists',"go('games')")}
