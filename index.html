@@ -167,6 +167,8 @@ main.home{padding-bottom:12px;padding-top:calc(16px + env(safe-area-inset-top))}
 .auth .fld{position:relative}.auth .fld input{font-size:17px;padding:13px 12px}.auth .fld .eye{position:absolute;right:22px;bottom:19px;background:none;border:0;color:var(--dim);font-size:14px;font-weight:700;padding:6px}
 .auth .err{color:#ff9d8a;font-size:14px;margin:4px 16px 12px;min-height:0}.auth .cta{margin-top:14px;background:#fff;color:#111}
 .auth .fld input{background:#fff;color:#111;caret-color:#111}.auth .fld input::placeholder{color:#8b8b8b}.auth .fld .eye{color:#444}.auth input::-ms-reveal{display:none}
+.auth .arow{display:flex;gap:10px;margin-top:14px;align-items:stretch}.auth .arow>*{flex:1 1 0;min-width:0;margin-top:0}.auth .arow .cta{font-size:16px;padding:13px 8px}
+.auth .arow .gwrap{align-items:stretch}.auth .arow .gwrap .abtn{font-size:15px;padding:13px 8px;gap:8px;line-height:1.15;height:100%}
 @media (prefers-reduced-motion:reduce){button:active{transform:none}#mic.rec{animation:none}}
 /* Startbild: vier Karten faechern auf, das Fortune-Logo erscheint davor, ein Lichtstreif laeuft darueber */
 #splash{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 50% 42%,#14301f 0%,#07120c 55%,#000 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s ease}
@@ -475,10 +477,10 @@ function showLogin(m){m=m||'welcome';INFO=null;clearInterval(timer);chrome(false
     <button class="abtn m" id="aUp">Sign up with email</button><p class="alt">Already have an account? <a href="#" id="aIn">Sign in</a></p>`;
   else if(m==='signup')h=`<button class="back" id="aBack">&#8249; Back</button><h2>Create your account</h2><p class="sub">Demo: nothing is sent or saved. Any email and password work.</p>
     <form id="aform" class="sec" novalidate><div class="fld" style="border-top:0"><label>Name</label><input id="aname" maxlength="30" autocomplete="given-name" placeholder="Name your server will call"></div>${mail}${pw('new-password','At least 8 characters')}<p class="err" id="aerr"></p></form>
-    <button class="cta" id="ago">Create account</button><div class="or">or</div>${G}<p class="alt">Already have an account? <a href="#" id="aIn">Sign in</a></p>`;
+    <div class="arow"><button class="cta" id="ago">Create account</button>${G}</div><p class="alt">Already have an account? <a href="#" id="aIn">Sign in</a></p>`;
   else h=`<button class="back" id="aBack">&#8249; Back</button><h2>Sign in</h2><p class="sub">Demo: nothing is sent or saved. Any email and password work.</p>
     <form id="aform" class="sec" novalidate>${mail.replace('class="fld"','class="fld" style="border-top:0"')}${pw('current-password','Your password')}<p class="err" id="aerr"></p></form>
-    <button class="cta" id="ago">Sign in</button><div class="or">or</div>${G}<p class="alt">New here? <a href="#" id="aUp">Create an account</a></p>`;
+    <div class="arow"><button class="cta" id="ago">Sign in</button>${G}</div><p class="alt">New here? <a href="#" id="aUp">Create an account</a></p>`;
   $('#main').innerHTML=`<div class="auth">${h}</div>`;scrollTo(0,0);
   const on=(id,fn)=>{const e=$(id);if(e)e.onclick=ev=>{ev.preventDefault();fn()}};
   on('#aUp',()=>showLogin('signup'));on('#aIn',()=>showLogin('signin'));on('#aBack',()=>showLogin('welcome'));
