@@ -207,6 +207,7 @@ main.home{padding-bottom:12px;padding-top:calc(16px + env(safe-area-inset-top))}
 .oi .need button{background:#f1f1ee;color:#111}.oi .need span{color:#c2410c;font-weight:700}
 .omore{display:block;width:100%;border:0;border-top:1px solid #eee;background:none;color:#17603a;font-weight:800;font-size:15px;padding:14px;text-align:center}
 .otot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px;background:#f7f5ee;border-top:1px solid #e9e4d2}
+.onote{margin:0;padding:11px 16px 13px;background:#f7f5ee;border-top:1px dashed #d8d0b4;color:#4a3a10;font-size:13.5px;line-height:1.35}.onote b{color:#17603a}
 .otot b{font-size:17px}.otot small{display:block;color:#666;font-size:12.5px;margin-top:2px}.otot .sum{font-size:28px;font-weight:800}
 .oempty{text-align:center;border-radius:22px;padding:34px 22px 24px;background:linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14)}
 .oempty .ic{font-size:44px;line-height:1}.oempty b{display:block;font-size:21px;margin-top:10px}.oempty p{color:rgba(255,255,255,.72);margin:8px 0 18px}
@@ -414,7 +415,7 @@ function renderCart(){
        <div class="stp"><button aria-label="Less" onclick="chg(${i},-1)">${c.qty>1?'−':'&#10005;'}</button><span>${+c.qty}</span><button aria-label="More" onclick="chg(${i},1)">+</button></div></div>
        <b class="p">${it&&it.price!=null?money(it.price*c.qty):''}</b></div>`}).join('')}
      <button class="omore" onclick="go('menu')">+ Add more items</button>
-     <div class="otot"><div><b>Total</b><small>Pay your server at the table${miss?' · some prices are added by your server':''}</small></div><b class="sum">${money(tot)}</b></div></div>
+     <div class="otot"><div><b>Total</b><small>Pay your server at the table${miss?' · some prices are added by your server':''}</small></div><b class="sum">${money(tot)}</b></div><p class="onote"><b>Players get 50% off food.</b> Alcoholic drinks are not included.</p></div>
    <div class="sendbg"></div><button class="cta" id="send" ${sending||miss1?'disabled':''} onclick="sendOrder()">${sending?'Sending…':miss1?'Choose the missing options first':'Send order'}</button>
    ${micOK()?'<p class="hint">Tap the microphone to add or change by voice: “add a coffee”, “remove the coke”, “make it three”.</p>':''}`;
 }
