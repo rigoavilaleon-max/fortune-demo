@@ -145,12 +145,15 @@ main.home{padding-bottom:12px;padding-top:calc(16px + env(safe-area-inset-top))}
 /* die drei Knoepfe stehen als Gruppe in der Mitte; auf kleinen Bildschirmen nie unter dem Logo */
 .dash .dbtn.games{margin-top:max(auto,0px);margin-top:auto}.dash .drow{margin-bottom:auto}.dash::before{content:"";flex:0 0 0}.drow .dbtn{flex-direction:column;align-items:flex-start;gap:10px}
 /* Spiele-Tafel im Stil der Website des Pokerraums */
-.wsec{border-radius:8px;overflow:hidden;background:#fff;border:1px solid #888;box-shadow:0 8px 24px rgba(0,0,0,.45);color:#000;font-family:"Times New Roman",Times,serif}
-.wtitle{position:relative;text-align:center;padding:7px 10px;background:linear-gradient(#555 0%,#1a1a1a 45%,#000 55%,#222 100%);color:#fff;font-weight:700;font-variant:small-caps;font-size:20px;letter-spacing:.02em;text-shadow:0 1px 2px #000}
-.wtitle i{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:#ccc;font-size:15px;font-variant:normal}
-.wsub{text-align:center;font-variant:small-caps;font-size:15px;padding:3px;background:linear-gradient(#f4f4f4,#e2e2e2);border-top:1px solid #bbb;border-bottom:1px solid #ccc}
-.wbody{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:14px 16px;padding:20px 12px;min-height:92px}
-.wtab{width:104px;height:auto}.wlist{display:flex;flex-direction:column;align-items:center;gap:4px}.wlist img{width:78px;height:auto}.wlist small{font:12px/1.2 -apple-system,"Segoe UI",sans-serif;color:#444}
+.wsec{border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 14px 34px rgba(0,0,0,.45);color:#111}
+.wtitle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 18px;background:linear-gradient(160deg,#f3dc9c,#d9b463 38%,#b8893a 72%,#e2c27a);color:#2a1c05;font-weight:800;font-size:20px;letter-spacing:.01em}
+.wtitle i{font-style:normal;font-weight:600;font-size:13px;color:#4d3a10;display:flex;align-items:center;gap:6px}.wtitle i:before{content:"";width:8px;height:8px;border-radius:50%;background:#1c8a45;box-shadow:0 0 0 3px rgba(28,138,69,.25)}
+.wsub{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 0;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#17603a}
+.wsub b{font-size:12px;letter-spacing:0;text-transform:none;font-weight:700;color:#17603a;background:#e6f3ea;border-radius:999px;padding:4px 10px}
+.wsub+.wbody+.wsub{border-top:1px solid #ececec;margin-top:2px}
+.wbody{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:14px 14px;padding:14px 12px 20px;min-height:92px}
+.wtab{width:104px;height:auto;filter:drop-shadow(0 3px 5px rgba(0,0,0,.18))}.wlist{display:flex;flex-direction:column;align-items:center;gap:6px;background:#f6f6f3;border-radius:14px;padding:10px 10px 8px;min-width:104px}.wlist img{width:78px;height:auto}.wlist small{font-size:12.5px;line-height:1.2;font-weight:600;color:#222;text-align:center}
+.gback{display:block;margin:16px auto 0;border:1px solid rgba(240,215,138,.55);background:none;color:#f0d78a;font-weight:700;font-size:16px;border-radius:999px;padding:11px 34px}
 .wtxt{display:inline-block;padding:8px 14px;border-radius:18px;background:#174a2c;color:#fff;font-weight:700}.wnone{color:#555;font-style:italic;align-self:center}
 .hint{color:var(--dim);font-size:13px;text-align:center;margin:10px 0 0}
 /* Anmeldung: Willkommen / Konto anlegen / Anmelden */
@@ -225,7 +228,7 @@ window.fetch=function(u,opt){u=String(u);opt=opt||{};if(u.indexOf('/api/player/'
   if(p==='/api/player/auth/google')return J({detail:'Google sign-in is not part of the demo'},503);
   if(p==='/api/player/tables')return J(D.tables);
   if(p==='/api/player/info'){const t=tab(q.searchParams.get('table'));return J(Object.assign({},D.info,{table:t.id,table_name:t.name,seat:+q.searchParams.get('seat')||1}))}
-  if(p==='/api/player/games')return J(Object.assign({},D.games,{updated:now}));
+  if(p==='/api/player/games')return J(Object.assign({},D.games,{updated:new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}));
   if(p==='/api/player/call')return J({ok:true});
   if(p==='/api/player/seat'){const t=tab(b.table),o=load();let n=0;o.forEach(x=>{if(now-x.created<T[2]){x.table_name=t.name;x.seat=b.seat;n++}});save(o);return J({moved:n})}
   if(p==='/api/player/orders'&&m==='POST'){const o=load(),sv=D.info.servers,want=sv.find(s=>s.id===b.server),s=want||sv[Math.floor(Math.random()*sv.length)];
@@ -295,10 +298,9 @@ function renderGames(){
   const tables=(g.icons||[]).length?g.icons.map(x=>img(x.img,x.game,'wtab')).join(''):'<span class="wnone">No games are running right now</span>';
   const lists=(g.lists||[]).map(x=>`<span class="wlist">${/^gameicon\/[\w.]+$/.test(x.img||'')&&/^gameicon\/[\w.]+$/.test(x.overlay||'')?`<img style="background:url(${esc(x.img)}) center/100% no-repeat" src="${esc(x.overlay)}" alt="${esc(x.game)}: ${esc(x.waiting)}">`:`<span class="wtxt">${esc(x.game)}</span>`}<small>${esc(x.game)} · ${waitTxt(x)}</small></span>`).join('');
   $('#main').innerHTML=`<div class="wsec"><div class="wtitle"><span>Going Now</span><i>${esc(g.updated||'')}</i></div>
-      <div class="wsub">Live Games</div><div class="wbody">${tables}</div>
-      <div class="wsub">Waiting Lists</div><div class="wbody">${lists||'<span class="wnone">No waiting lists — walk right in</span>'}</div></div>
-    <p class="hint" style="color:rgba(255,255,255,.75)">${g.stale?'Showing the last known board. ':''}${+g.tables} table${g.tables===1?'':'s'} running · ${+g.waiting} on waiting lists. Ask the floor to be added to a list.</p>
-    <button class="cta" style="background:none;color:rgba(255,255,255,.8);font-weight:500" onclick="go('home')">Back</button>`}
+      <div class="wsub">Live Games<b>${+g.tables} running</b></div><div class="wbody">${tables}</div>
+      <div class="wsub">Waiting Lists<b>${+g.waiting} waiting</b></div><div class="wbody">${lists||'<span class="wnone">No waiting lists — walk right in</span>'}</div></div>
+    ${g.stale?'<p class="hint" style="color:rgba(255,255,255,.75)">Showing the last known board</p>':''}<button class="gback" onclick="go('home')">Back</button>`}
 // Fotos der Gerichte: web/menu-photos/<name-in-kleinbuchstaben-mit-bindestrichen>.jpg, Liste in index.json
 let PHOTOS=new Set();
 const slug=n=>n.toLowerCase().replace(/'/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
