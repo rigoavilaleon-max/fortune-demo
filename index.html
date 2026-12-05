@@ -269,6 +269,7 @@ main.home{padding-bottom:12px;padding-top:calc(16px + env(safe-area-inset-top))}
 .lkrow .pc.on{background:linear-gradient(160deg,#f3dc9c,#d9b463 45%,#b8893a);box-shadow:0 0 0 2px #fff,0 0 12px rgba(240,215,138,.8);transform:translateY(-3px)}
 #sheet .in.more .cta.lkgo{background:linear-gradient(160deg,#f3dc9c,#d9b463 38%,#b8893a 72%,#e2c27a);color:#2a1c05!important;font-weight:800!important;width:100%;border-radius:16px;margin-top:12px;padding:15px}#sheet .in.more .cta.lkgo:disabled{opacity:.45}
 @keyframes lkshake{0%,100%{transform:none}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.dnote{margin:14px 6px 8px;text-align:center;color:rgba(255,255,255,.82);font-size:15px;line-height:1.45}
 .gback{display:block;margin:16px auto 0;border:1px solid rgba(240,215,138,.55);background:none;color:#f0d78a;font-weight:700;font-size:16px;border-radius:999px;padding:11px 34px}
 .wtxt{display:inline-block;padding:8px 14px;border-radius:18px;background:#174a2c;color:#fff;font-weight:700}.wnone{color:#555;font-style:italic;align-self:center}
 .hint{color:var(--dim);font-size:13px;text-align:center;margin:10px 0 0}
@@ -707,6 +708,7 @@ const DEVINFO={name:'Rigoberto Avila',email:'rigoavilaleon@gmail.com',phone:'(42
 function openDev(){pick=null;$('#sheetIn').classList.add('more');const v=x=>x?esc(x):'<i>Not added yet</i>';
   $('#sheetIn').innerHTML=`<div class="mlogo"><img src="assets/logo.png" alt="Fortune Poker"></div><h3 style="margin-bottom:14px">Developer info</h3>
     <div class="dinfo"><div><small>Name</small><b>${v(DEVINFO.name)}</b></div><div><small>Email</small><b>${v(DEVINFO.email)}</b></div><div><small>Phone</small><b>${v(DEVINFO.phone)}</b></div></div>
+    <p class="dnote">Feedback is always appreciated and welcomed. Please submit ideas to the email above.</p>
     <button class="cta" style="background:none" onclick="closeSheet();openMore()">Back</button>`;
   $('#sheet').style.display='flex'}
 function openMore(){if(!INFO)return;pick=null;$('#sheetIn').classList.add('more');
