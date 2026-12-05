@@ -239,6 +239,13 @@ main.home{padding-bottom:12px;padding-top:calc(16px + env(safe-area-inset-top))}
 .ord .again button.rm{background:none;box-shadow:none;color:rgba(255,255,255,.7);font-weight:600;font-size:14px;padding:10px 0 0;text-decoration:underline}
 .hfoot{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0 4px}.hfoot button{border:0;background:none;color:#f0d78a;font-weight:700;font-size:14.5px;padding:9px 14px}.empty .hfoot{margin-top:14px}
 .ord .badge.delivered{background:linear-gradient(160deg,#f3dc9c,#d9b463 38%,#b8893a 72%,#e2c27a);color:#2a1c05;font-weight:700}
+/* Favoriten */
+.mi .pr2{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
+.mi .fav{border:0;background:none;padding:6px;margin:-6px -6px 0 0;line-height:0}.mi .fav svg{width:26px;height:26px;fill:none;stroke:#9a9a9a;stroke-width:1.8;stroke-linejoin:round;transition:transform .15s}
+.mi .fav.on svg{fill:#e0245e;stroke:#e0245e;transform:scale(1.08)}.mi .fav:active svg{transform:scale(.85)}
+.cats button.favc{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(160deg,#f3dc9c,#d9b463 38%,#b8893a 72%,#e2c27a);color:#2a1c05;font-weight:700}.cats button.favc svg{width:15px;height:15px;fill:#c2185b;stroke:none}
+.cats button.favc.on{box-shadow:0 0 0 2px #fff inset}
+.sec.wmenu.favsec h2{display:flex;align-items:center;gap:8px}.sec.wmenu.favsec h2 svg{width:18px;height:18px;fill:#e0245e}.favnone{padding-bottom:14px!important}
 .gback{display:block;margin:16px auto 0;border:1px solid rgba(240,215,138,.55);background:none;color:#f0d78a;font-weight:700;font-size:16px;border-radius:999px;padding:11px 34px}
 .wtxt{display:inline-block;padding:8px 14px;border-radius:18px;background:#174a2c;color:#fff;font-weight:700}.wnone{color:#555;font-style:italic;align-self:center}
 .hint{color:var(--dim);font-size:13px;text-align:center;margin:10px 0 0}
@@ -396,12 +403,21 @@ const slug=n=>n.toLowerCase().replace(/'/g,'').replace(/[^a-z0-9]+/g,'-').replac
 const photo=(n,any)=>PHOTOS.has(slug(n))?`<img class="ph" loading="lazy" alt="" src="menu-photos/${slug(n)}.jpg">`:(any?'<span class="ph none"></span>':'');
 fetch('menu-photos/index.json').then(r=>r.ok?r.json():[]).then(a=>{PHOTOS=new Set(a);if(INFO&&view==='menu')render()}).catch(()=>{});
 // Alle Kategorien stehen untereinander auf einer Seite; die Knopfleiste oben springt beim Blaettern mit.
+// Favoriten: Herz an jedem Gericht, gespeichert auf dem Geraet (fp_fav); eigene Kategorie ganz vorn (Index 0, die Karte folgt ab 1)
+let favs=(()=>{try{return JSON.parse(store.get('fp_fav'))||[]}catch(e){return[]}})();
+const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.600a4.300 4.300 0 0 1 7.500 2.700c0 5.600-7.500 10.200-7.500 10.200z"/></svg>'.replace(/\.(\d)00/g,'.$1');
+const menuCats=()=>[{name:'Favorites',fav:true,note:'',items:favs.map(n=>itemOf(n)).filter(Boolean)},...INFO.menu];
+function togFav(n,el){const row=el&&el.closest('.mi'),inFav=row&&row.closest('.sec').dataset.cat==='0',y0=row?row.getBoundingClientRect().top:0;
+  const i=favs.indexOf(n);if(i>=0)favs.splice(i,1);else favs.push(n);store.set('fp_fav',JSON.stringify(favs.slice(-100)));toast(i>=0?'Removed from favorites':'Added to favorites');render();
+  // die Liste oben waechst/schrumpft: Blick bleibt auf dem angetippten Gericht
+  if(row&&!inFav){const r=[...document.querySelectorAll('.sec[data-cat]:not([data-cat="0"]) .mi')].find(e=>e.dataset.n===n);if(r){jumpT=Date.now()+300;scrollBy(0,r.getBoundingClientRect().top-y0)}}}
 function renderMenu(){
-  $('#cats').innerHTML=INFO.menu.map((c,i)=>`<button class="${i===cat?'on':''}" onclick="jumpCat(${i})">${esc(c.name)}</button>`).join('');
-  $('#main').innerHTML=INFO.menu.map((c,ci)=>{const any=c.items.some(i=>PHOTOS.has(slug(i.name)));
-    return `<div class="sec wmenu" data-cat="${ci}"><h2>${esc(c.name)}</h2>${c.note?`<p class="n">${esc(c.note)}</p>`:''}${c.items.map(i=>{const n=cart.filter(x=>x.item===i.name).reduce((a,x)=>a+x.qty,0);
+  const M=menuCats();
+  $('#cats').innerHTML=M.map((c,i)=>`<button class="${i===cat?'on':''}${c.fav?' favc':''}" onclick="jumpCat(${i})">${c.fav?HEART:''}${esc(c.name)}</button>`).join('');
+  $('#main').innerHTML=M.map((c,ci)=>{const any=c.items.some(i=>PHOTOS.has(slug(i.name)));
+    return `<div class="sec wmenu${c.fav?' favsec':''}" data-cat="${ci}"><h2>${c.fav?HEART:''}${esc(c.name)}</h2>${c.note?`<p class="n">${esc(c.note)}</p>`:''}${c.fav&&!c.items.length?'<p class="n favnone">Tap the heart on a dish to save it here.</p>':''}${c.items.map(i=>{const n=cart.filter(x=>x.item===i.name).reduce((a,x)=>a+x.qty,0),f=favs.includes(i.name);
     const sub=[i.note,i.choices.map(g=>g.options.join(', ')).join(' · ')].filter(Boolean).join(' — ');
-    return `<div class="mi" role="button" tabindex="0" data-n="${esc(i.name)}" onclick="openItem(this.dataset.n)">${photo(i.name,any)}<div class="t"><b>${esc(i.name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>${n?`<span class="inc">${n} ✓</span>`:''}<span class="p">${i.price==null?'':money(i.price)}</span></div>`}).join('')}</div>`}).join('')+'<div style="height:55vh"></div>';
+    return `<div class="mi" role="button" tabindex="0" data-n="${esc(i.name)}" onclick="openItem(this.dataset.n)">${photo(i.name,any)}<div class="t"><b>${esc(i.name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>${n?`<span class="inc">${n} ✓</span>`:''}<span class="pr2"><button class="fav${f?' on':''}" data-n="${esc(i.name)}" aria-pressed="${f}" aria-label="${f?'Remove from favorites':'Add to favorites'}" onclick="event.stopPropagation();togFav(this.dataset.n,this)">${HEART}</button><span class="p">${i.price==null?'':money(i.price)}</span></span></div>`}).join('')}</div>`}).join('')+'<div style="height:55vh"></div>';
   showCat()}
 const headH=()=>document.querySelector('header').offsetHeight;
 function showCat(){const bs=[...document.querySelectorAll('#cats button')];bs.forEach((b,i)=>b.classList.toggle('on',i===cat));const b=bs[cat],c=$('#cats');
@@ -501,7 +517,7 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()})
 function addPick(){keepNote();pick.note=[...pick.mods,...cntTxt(),pick.note.trim()].filter(Boolean).join(', ').slice(0,280);const k=JSON.stringify([pick.item,pick.picks,pick.note.trim()]);const ex=cart.find(c=>JSON.stringify([c.item,c.picks,c.note])===k);
   if(ex)ex.qty+=pick.qty;else cart.push({item:pick.item,qty:pick.qty,picks:pick.picks,note:pick.note.trim()});const nm=pick.item;saveCart();closeSheet();toast('Added to your order');render();toDrinks(nm)}
 const isDrinkCat=c=>/drink|beer|wine|cocktail/i.test(c.name);
-function toDrinks(nm){if(view!=='menu'||!INFO)return;const m=INFO.menu,from=m.find(c=>c.items.some(i=>i.name===nm)),d=m.findIndex(c=>/^drinks/i.test(c.name));if(d<0||!from||isDrinkCat(from))return;setTimeout(()=>jumpCat(d),60)}
+function toDrinks(nm){if(view!=='menu'||!INFO)return;const m=INFO.menu,from=m.find(c=>c.items.some(i=>i.name===nm)),d=m.findIndex(c=>/^drinks/i.test(c.name));if(d<0||!from||isDrinkCat(from))return;setTimeout(()=>jumpCat(d+1),60)}
 const needOf=c=>{const it=itemOf(c.item);return it?it.choices.filter(g=>!(c.picks||{})[g.name]):[]};
 function mergeSame(){for(let i=0;i<cart.length;i++)for(let j=cart.length-1;j>i;j--)if(JSON.stringify([cart[i].item,cart[i].picks,cart[i].note])===JSON.stringify([cart[j].item,cart[j].picks,cart[j].note])){cart[i].qty+=cart[j].qty;cart.splice(j,1)}}
 function setPick(b){const c=cart[+b.dataset.i];if(!c)return;c.picks=Object.assign({},c.picks,{[b.dataset.g]:b.dataset.o});mergeSame();saveCart();render()}
