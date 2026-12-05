@@ -543,7 +543,7 @@ function renderOrders(){
      <div class="f"><span>${esc(o.table_name)} · Seat ${+o.seat} · ${o.server?'Server: '+esc(o.server):'Server: next available'}</span>
        <b>${o.minutes!=null?'Took '+minTxt(o.minutes):'<span class="w" data-o="'+(+o.id)+'">Waiting '+waitOf(o)+'</span>'}</b></div>
      ${o.status==='received'?`<p class="cnote">You can cancel while the order is still Received. The items go back to My order so you can change them and send again.</p>`:''}
-     <div class="again">${o.status==='received'?`<button class="cx" onclick="cancelOrd(${+o.id})">&#10005; Cancel order</button>`:''}<button onclick="orderSame(${+o.id})">&#8635; Order the same</button>${o.status==='delivered'?`<button class="rm" onclick="hideOrd(${+o.id})">Remove from history</button>`:''}</div>`:''}</div>`}).join('')
+     <div class="again">${o.status==='received'?`<button class="cx" onclick="cancelOrd(${+o.id})">&#10005; Cancel order</button>`:`<button onclick="orderSame(${+o.id})">&#8635; Order the same</button>`}${o.status==='delivered'?`<button class="rm" onclick="hideOrd(${+o.id})">Remove from history</button>`:''}</div>`:''}</div>`}).join('')
    +`<div class="hfoot">${os.some(o=>o.status==='delivered')?'<button onclick="hideDone()">Remove all delivered orders</button>':''}${nh?`<button onclick="showHidden()">Show removed orders (${nh})</button>`:''}</div>`;
 }
 setInterval(()=>{document.querySelectorAll('.w[data-o]').forEach(e=>{const o=hist.orders.find(o=>o.id==e.dataset.o);if(o)e.textContent='Waiting '+waitOf(o)})},1000);
