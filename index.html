@@ -189,6 +189,26 @@ main.home{padding-bottom:12px;padding-top:calc(16px + env(safe-area-inset-top))}
 .lgdots{gap:4px;margin:8px 0 5px}.lgdots i{width:17px;height:10px;border-width:1.5px;border-radius:6px;box-shadow:0 0 6px rgba(61,255,143,.3)}.lgn{font-size:11.5px}
 .lgrows{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lgr{border-radius:14px;padding:9px 10px;gap:6px}.lgr .lgst{font-size:17px}.lgpill{font-size:11.5px;padding:5px 9px}.lgpill.wait b{font-size:12.5px}
 .lg .gback{margin-top:12px;padding:8px 28px;font-size:15px}
+/* Mein Auftrag */
+#send{background:#fff;color:#111;font-size:18px;font-weight:800;border-radius:18px;padding:16px}#send:disabled{opacity:.7}
+.cta.wht{background:#fff;color:#111}
+.ohead{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:18px;padding:12px 14px 12px 16px;margin-bottom:12px;background:linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid rgba(240,215,138,.3)}
+.ohead small{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#f0d78a}.ohead b{font-size:18px}
+.ohead button{border:1px solid rgba(240,215,138,.55);background:none;color:#f0d78a;font-weight:700;font-size:14px;border-radius:999px;padding:8px 14px;white-space:nowrap}
+.ocard{background:#fff;color:#111;border-radius:22px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.4)}
+.otitle{display:flex;align-items:baseline;justify-content:space-between;padding:16px 16px 6px}.otitle b{font-size:21px}.otitle span{font-size:13px;font-weight:600;color:#6a6a6a}
+.oi{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-top:1px solid #eee}
+.oi .ph{flex:0 0 72px;width:72px;height:72px;border-radius:14px;object-fit:cover;background:#f0f0ec}.oi .ph.none{background:#f0f0ec}
+.oi .t{flex:1;min-width:0}.oi .t>b{display:block;font-size:16.5px;line-height:1.25}.oi .t>small{display:block;color:#666;font-size:13px;margin-top:2px}
+.oi .p{font-size:18px;font-weight:800;white-space:nowrap}
+.stp{display:inline-flex;align-items:center;margin-top:9px;background:#f1f1ee;border-radius:999px;padding:3px}
+.stp button{width:32px;height:32px;border:0;border-radius:50%;background:#fff;color:#111;font-size:18px;font-weight:700;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.18)}.stp span{min-width:30px;text-align:center;font-weight:800;font-size:15px}
+.oi .need button{background:#f1f1ee;color:#111}.oi .need span{color:#c2410c;font-weight:700}
+.omore{display:block;width:100%;border:0;border-top:1px solid #eee;background:none;color:#17603a;font-weight:800;font-size:15px;padding:14px;text-align:center}
+.otot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px;background:#f7f5ee;border-top:1px solid #e9e4d2}
+.otot b{font-size:17px}.otot small{display:block;color:#666;font-size:12.5px;margin-top:2px}.otot .sum{font-size:28px;font-weight:800}
+.oempty{text-align:center;border-radius:22px;padding:34px 22px 24px;background:linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14)}
+.oempty .ic{font-size:44px;line-height:1}.oempty b{display:block;font-size:21px;margin-top:10px}.oempty p{color:rgba(255,255,255,.72);margin:8px 0 18px}
 .gback{display:block;margin:16px auto 0;border:1px solid rgba(240,215,138,.55);background:none;color:#f0d78a;font-weight:700;font-size:16px;border-radius:999px;padding:11px 34px}
 .wtxt{display:inline-block;padding:8px 14px;border-radius:18px;background:#174a2c;color:#fff;font-weight:700}.wnone{color:#555;font-style:italic;align-self:center}
 .hint{color:var(--dim);font-size:13px;text-align:center;margin:10px 0 0}
@@ -364,17 +384,19 @@ addEventListener('scroll',()=>{if(spyQ||view!=='menu'||!INFO)return;spyQ=true;re
   const line=headH()+40;let cur=0;document.querySelectorAll('.sec[data-cat]').forEach(s=>{if(s.getBoundingClientRect().top<=line)cur=+s.dataset.cat});
   if(cur!==cat){cat=cur;showCat()}})},{passive:true});
 function renderCart(){
-  if(!cart.length){$('#main').innerHTML='<div class="empty">Your order is empty.<br>Pick something from the menu'+(micOK()?' — or tap the microphone and say it, e.g.<br><i>&ldquo;two cokes no ice and a New York steak medium rare&rdquo;</i>':'.')+'</div>';return}
+  // Mein Auftrag: weisse Karte wie die Speisekarte (Foto, Name, Preis, Menge), Summe darunter; die Bedienung waehlt der Server (schnellste freie)
+  if(!cart.length){$('#main').innerHTML=`<div class="oempty"><div class="ic">&#128722;</div><b>Your order is empty</b><p>${micOK()?'Pick something from the menu, or tap the microphone and say it.':'Pick something from the menu to get started.'}</p><button class="cta wht" onclick="go('menu')">Browse the menu</button></div>`;return}
   const miss1=cart.some(c=>needOf(c).length);
   let tot=0,miss=false;cart.forEach(c=>{const it=itemOf(c.item);if(it&&it.price!=null)tot+=it.price*c.qty;else miss=true});
-  const sv=INFO.servers;if(pref&&!sv.some(s=>String(s.id)===pref&&s.available))pref='';
-  $('#main').innerHTML=`<div class="sec"><h2 style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px">Delivered to ${esc(INFO.table_name)} · Seat ${+INFO.seat}<button class="call" style="text-transform:none;letter-spacing:0" onclick="showSeats()">Change seat</button></h2>${cart.map((c,i)=>`<div class="row"><div class="t"><b>${esc(c.item)}</b><small>${esc([...Object.values(c.picks||{}),c.note].filter(Boolean).join(' · '))}</small>${needOf(c).map(g=>`<div class="need"><span>Choose ${esc(g.name.toLowerCase())}</span>${g.options.map(o=>`<button data-i="${i}" data-g="${esc(g.name)}" data-o="${esc(o)}" onclick="setPick(this)">${esc(o)}</button>`).join('')}</div>`).join('')}</div>
-      <button class="q" onclick="chg(${i},-1)">−</button><b>${+c.qty}</b><button class="q" onclick="chg(${i},1)">+</button></div>`).join('')}
-    <div class="row"><div class="t"><b>Total</b><small>Pay your server at the table${miss?' · some prices are added by your server':''}</small></div><b>${money(tot)}${miss?' +':''}</b></div></div>
-   <div class="sec"><div class="fld" style="border-top:0"><label>Choose your server</label>
-      <div class="opts"><button class="${pref?'':'on'}" onclick="setPref('')">Fastest available</button>${sv.map(s=>`<button class="${String(s.id)===pref?'on':''}" ${s.available?'':'disabled style="opacity:.4"'} onclick="setPref('${+s.id}')">${esc(s.name)}${s.available?'':`<small style="display:block;font-size:11px">${esc(s.why||'not available')}</small>`}</button>`).join('')}</div>
-      <small style="display:block;color:var(--dim);margin-top:8px">If your server is not available, the next free server brings your order.</small></div>
-    <div class="fld"><label>Ordering as</label><div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(gname)}</b><button class="call" onclick="signOut()">Not you?</button></div></div></div>
+  if(pref){pref='';store.set('fp_pref','')}
+  const n=cartN();
+  $('#main').innerHTML=`<div class="ohead"><div><small>Delivered to</small><b>${esc(INFO.table_name)} · Seat ${+INFO.seat}</b></div><button onclick="showSeats()">Change seat</button></div>
+   <div class="ocard"><div class="otitle"><b>My order</b><span>${n} item${n===1?'':'s'}</span></div>${cart.map((c,i)=>{const it=itemOf(c.item),sub=[...Object.values(c.picks||{}),c.note].filter(Boolean).join(' · ');
+     return `<div class="oi">${photo(c.item,true)}<div class="t"><b>${esc(c.item)}</b>${sub?`<small>${esc(sub)}</small>`:''}${needOf(c).map(g=>`<div class="need"><span>Choose ${esc(g.name.toLowerCase())}</span>${g.options.map(o=>`<button data-i="${i}" data-g="${esc(g.name)}" data-o="${esc(o)}" onclick="setPick(this)">${esc(o)}</button>`).join('')}</div>`).join('')}
+       <div class="stp"><button aria-label="Less" onclick="chg(${i},-1)">${c.qty>1?'−':'&#10005;'}</button><span>${+c.qty}</span><button aria-label="More" onclick="chg(${i},1)">+</button></div></div>
+       <b class="p">${it&&it.price!=null?money(it.price*c.qty):''}</b></div>`}).join('')}
+     <button class="omore" onclick="go('menu')">+ Add more items</button>
+     <div class="otot"><div><b>Total</b><small>Pay your server at the table${miss?' · some prices are added by your server':''}</small></div><b class="sum">${money(tot)}${miss?' +':''}</b></div></div>
    <button class="cta" id="send" ${sending||miss1?'disabled':''} onclick="sendOrder()">${sending?'Sending…':miss1?'Choose the missing options first':'Send order'}</button>
    ${micOK()?'<p class="hint">Tap the microphone to add or change by voice: “add a coffee”, “remove the coke”, “make it three”.</p>':''}`;
 }
