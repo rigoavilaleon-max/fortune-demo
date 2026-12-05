@@ -246,6 +246,8 @@ main.home{padding-bottom:12px;padding-top:calc(16px + env(safe-area-inset-top))}
 .cats button.favc{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(160deg,#f3dc9c,#d9b463 38%,#b8893a 72%,#e2c27a);color:#2a1c05;font-weight:700}.cats button.favc svg{width:15px;height:15px;fill:#c2185b;stroke:none}
 .cats button.favc.on{box-shadow:0 0 0 2px #fff inset}
 .sec.wmenu.favsec h2{display:flex;align-items:center;gap:8px}.sec.wmenu.favsec h2 svg{width:18px;height:18px;fill:#e0245e}.favnone{padding-bottom:14px!important}
+.oseg{display:flex;gap:4px;padding:4px;margin-bottom:12px;border-radius:16px;background:rgba(6,26,16,.7);border:1px solid rgba(240,215,138,.3)}.oseg button{flex:1;border:0;border-radius:12px;padding:11px 8px;background:none;color:#f0d78a;font-weight:700;font-size:16px}.oseg button.on{background:linear-gradient(160deg,#f3dc9c,#d9b463 38%,#b8893a 72%,#e2c27a);color:#2a1c05;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.gotag{font-style:normal;font-size:12px;font-weight:800;letter-spacing:.08em;color:#fff;background:#c2410c;border-radius:7px;padding:4px 8px;margin:0 auto 0 10px;align-self:center}.onote.warn{background:#fff1e3;border-top:1px solid #f0c9a0;color:#7a2e06}.onote.warn b{color:#b23c08}
 .gback{display:block;margin:16px auto 0;border:1px solid rgba(240,215,138,.55);background:none;color:#f0d78a;font-weight:700;font-size:16px;border-radius:999px;padding:11px 34px}
 .wtxt{display:inline-block;padding:8px 14px;border-radius:18px;background:#174a2c;color:#fff;font-weight:700}.wnone{color:#555;font-style:italic;align-self:center}
 .hint{color:var(--dim);font-size:13px;text-align:center;margin:10px 0 0}
@@ -429,6 +431,8 @@ let spyQ=false;
 addEventListener('scroll',()=>{if(spyQ||view!=='menu'||!INFO)return;spyQ=true;requestAnimationFrame(()=>{spyQ=false;if(Date.now()<jumpT)return;
   const line=headH()+40;let cur=0;document.querySelectorAll('.sec[data-cat]').forEach(s=>{if(s.getBoundingClientRect().top<=line)cur=+s.dataset.cat});
   if(cur!==cat){cat=cur;showCat()}})},{passive:true});
+let toGo=false;
+function setGo(v){toGo=!!v;render()}
 function renderCart(){
   // Mein Auftrag: weisse Karte wie die Speisekarte (Foto, Name, Preis, Menge), Summe darunter; die Bedienung waehlt der Server (schnellste freie)
   if(!cart.length){$('#main').innerHTML=`<div class="oempty"><div class="ic">&#128722;</div><b>Your order is empty</b><p>${micOK()?'Pick something from the menu, or tap the microphone and say it.':'Pick something from the menu to get started.'}</p><button class="cta wht" onclick="go('menu')">Browse the menu</button></div>`;return}
@@ -436,13 +440,14 @@ function renderCart(){
   let tot=0,miss=false;cart.forEach(c=>{const it=itemOf(c.item);if(it&&it.price!=null)tot+=it.price*c.qty;else miss=true});
   if(pref){pref='';store.set('fp_pref','')}
   const n=cartN();
-  $('#main').innerHTML=`<div class="ohead"><div><small>Delivered to</small><b>${esc(INFO.table_name)} · Seat ${+INFO.seat}</b></div><button onclick="showSeats()">Change seat</button></div>
-   <div class="ocard"><div class="otitle"><b>My order</b><span>${n} item${n===1?'':'s'}</span></div>${cart.map((c,i)=>{const it=itemOf(c.item),sub=[...Object.values(c.picks||{}),c.note].filter(Boolean).join(' · ');
+  $('#main').innerHTML=`<div class="ohead"><div><small>${toGo?'To go · brought to':'Delivered to'}</small><b>${esc(INFO.table_name)} · Seat ${+INFO.seat}</b></div><button onclick="showSeats()">Change seat</button></div>
+   <div class="oseg" role="group" aria-label="Order type"><button class="${toGo?'':'on'}" aria-pressed="${!toGo}" onclick="setGo(0)">At my seat</button><button class="${toGo?'on':''}" aria-pressed="${toGo}" onclick="setGo(1)">To go</button></div>
+   <div class="ocard"><div class="otitle"><b>My order</b>${toGo?'<em class="gotag">TO GO</em>':''}<span>${n} item${n===1?'':'s'}</span></div>${cart.map((c,i)=>{const it=itemOf(c.item),sub=[...Object.values(c.picks||{}),c.note].filter(Boolean).join(' · ');
      return `<div class="oi">${photo(c.item,true)}<div class="t"><b>${esc(c.item)}</b>${sub?`<small>${esc(sub)}</small>`:''}${needOf(c).map(g=>`<div class="need"><span>Choose ${esc(g.name.toLowerCase())}</span>${g.options.map(o=>`<button data-i="${i}" data-g="${esc(g.name)}" data-o="${esc(o)}" onclick="setPick(this)">${esc(o)}</button>`).join('')}</div>`).join('')}
        <div class="stp"><button aria-label="Less" onclick="chg(${i},-1)">${c.qty>1?'−':'&#10005;'}</button><span>${+c.qty}</span><button aria-label="More" onclick="chg(${i},1)">+</button></div></div>
        <b class="p">${it&&it.price!=null?money(it.price*c.qty):''}</b></div>`}).join('')}
      <button class="omore" onclick="go('menu')">+ Add more items</button>
-     <div class="otot"><div><b>Total</b><small>Pay your server at the table${miss?' · some prices are added by your server':''}</small></div><b class="sum">${money(tot)}</b></div><p class="onote"><b>Players get 50% off food.</b> Alcoholic drinks are not included.</p></div>
+     <div class="otot"><div><b>Total</b><small>Pay your server at the table${miss?' · some prices are added by your server':''}</small></div><b class="sum">${money(tot)}</b></div>${toGo?'<p class="onote warn"><b>To Go order: the 50% player discount does not apply.</b> You pay the full menu price.</p>':'<p class="onote"><b>Players get 50% off food.</b> Alcoholic drinks are not included. The discount does not apply to To Go orders.</p>'}</div>
    <div class="sendbg"></div><button class="cta" id="send" ${sending||miss1?'disabled':''} onclick="sendOrder()">${sending?'Sending…':miss1?'Choose the missing options first':'Send order'}</button>
    ${micOK()?'<p class="hint">Tap the microphone to add or change by voice: “add a coffee”, “remove the coke”, “make it three”.</p>':''}`;
 }
@@ -460,7 +465,7 @@ const ordOpen=o=>o.id in histTog?histTog[o.id]:o.status!=='delivered';
 function togOrd(id){const o=hist.orders.find(x=>x.id===id);if(!o)return;histTog[id]=!ordOpen(o);render()}
 function orderSame(id){const o=hist.orders.find(x=>x.id===id);if(!o)return;let n=0,gone=0;
   o.items.forEach(i=>{const it=itemOf(i.item);if(!it){gone++;return}
-    let parts=String(i.note||'').split(',').map(x=>x.trim()).filter(Boolean);const picks={};
+    let parts=String(i.note||'').split(',').map(x=>x.trim()).filter(Boolean);if(parts[0]==='TO GO'){parts.shift();toGo=true}const picks={};
     (it.choices||[]).forEach(g=>{const k=parts.findIndex(p=>g.options.some(op=>op.toLowerCase()===p.toLowerCase()));if(k>=0){picks[g.name]=g.options.find(op=>op.toLowerCase()===parts[k].toLowerCase());parts.splice(k,1)}});
     cart.push({item:it.name,qty:Math.max(1,+i.qty||1),picks,note:parts.join(', ')});n++});
   if(!n){toast('These items are not on the menu right now');return}
@@ -576,8 +581,8 @@ window.appBack=()=>{if($('#sheet').style.display==='flex'){closeSheet();return t
 let cid=null;
 async function sendOrder(){if(sending||!cart.length)return;sending=true;render();cid=cid||DEV.slice(0,8)+'-'+Date.now().toString(36);
   try{const r=await api('POST','/api/player/orders',{table:SEAT.t,seat:SEAT.s,device:DEV,name:gname.trim(),server:pref?+pref:null,client_id:cid,
-      items:cart.map(c=>({item:c.item,qty:c.qty,note:c.note,picks:c.picks}))});
-    cart=[];saveCart();cid=null;view='orders';toast(r.wanted&&r.server?r.wanted+' is not available — '+r.server+' will bring your order':r.server?'Order sent — '+r.server+' will bring it':'Order sent');await loadHist()}
+      items:cart.map(c=>({item:c.item,qty:c.qty,note:(toGo?['TO GO',c.note].filter(Boolean).join(', '):c.note).slice(0,280),picks:c.picks}))});
+    cart=[];saveCart();cid=null;toGo=false;view='orders';toast(r.wanted&&r.server?r.wanted+' is not available — '+r.server+' will bring your order':r.server?'Order sent — '+r.server+' will bring it':'Order sent');await loadHist()}
   catch(e){toast(e.message)}finally{sending=false;render()}}
 async function loadHist(){try{const h=await api('GET','/api/player/orders?device='+DEV);skew=Date.now()/1000-h.now;
     const was=hist.orders.filter(o=>o.status!=='delivered').map(o=>o.id+o.status).join(),now=h.orders.filter(o=>o.status!=='delivered').map(o=>o.id+o.status).join();
