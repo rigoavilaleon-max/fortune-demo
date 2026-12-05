@@ -190,7 +190,8 @@ main.home{padding-bottom:12px;padding-top:calc(16px + env(safe-area-inset-top))}
 .lgrows{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lgr{border-radius:14px;padding:9px 10px;gap:6px}.lgr .lgst{font-size:17px}.lgpill{font-size:11.5px;padding:5px 9px}.lgpill.wait b{font-size:12.5px}
 .lg .gback{margin-top:12px;padding:8px 28px;font-size:15px}
 /* Mein Auftrag */
-#send{background:#fff;color:#111;font-size:18px;font-weight:800;border-radius:18px;padding:16px;border:0;position:static;width:100%;max-width:none;margin:22px 0 0;box-shadow:none}main.cartv{padding-bottom:calc(var(--navh,84px) + 22px)}#send:disabled{opacity:.7}
+#send{background:#fff;color:#111;font-size:18px;font-weight:800;border-radius:18px;padding:16px;border:0;bottom:calc(var(--navh,84px) + 16px);box-shadow:none}main.cartv{padding-bottom:calc(var(--navh,84px) + 112px)}
+.sendbg{position:fixed;left:0;right:0;bottom:calc(var(--navh,84px) - 1px);height:90px;z-index:4;pointer-events:none;background:#0f4a2c}#send:disabled{opacity:.7}
 .cta.wht{background:#fff;color:#111}
 .ohead{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:18px;padding:12px 14px 12px 16px;margin-bottom:12px;background:linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid rgba(240,215,138,.3)}
 .ohead small{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#f0d78a}.ohead b{font-size:18px}
@@ -397,7 +398,7 @@ function renderCart(){
        <b class="p">${it&&it.price!=null?money(it.price*c.qty):''}</b></div>`}).join('')}
      <button class="omore" onclick="go('menu')">+ Add more items</button>
      <div class="otot"><div><b>Total</b><small>Pay your server at the table${miss?' · some prices are added by your server':''}</small></div><b class="sum">${money(tot)}${miss?' +':''}</b></div></div>
-   <button class="cta" id="send" ${sending||miss1?'disabled':''} onclick="sendOrder()">${sending?'Sending…':miss1?'Choose the missing options first':'Send order'}</button>
+   <div class="sendbg"></div><button class="cta" id="send" ${sending||miss1?'disabled':''} onclick="sendOrder()">${sending?'Sending…':miss1?'Choose the missing options first':'Send order'}</button>
    ${micOK()?'<p class="hint">Tap the microphone to add or change by voice: “add a coffee”, “remove the coke”, “make it three”.</p>':''}`;
 }
 const SL={received:'Received',cooking:'Being prepared',ready:'Ready — on its way',delivered:'Delivered'},STEP={received:1,cooking:2,ready:3,delivered:4};
