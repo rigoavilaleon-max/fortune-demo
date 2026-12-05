@@ -228,6 +228,13 @@ main.home{padding-bottom:12px;padding-top:calc(16px + env(safe-area-inset-top))}
 #bCall{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(160deg,#f3dc9c,#d9b463 40%,#b8893a);color:#2a1c05;font-weight:800;font-size:14px;padding:8px 14px 8px 10px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5)}#bCall .sv{font-size:19px}
 @keyframes cshine{0%,55%{left:-60%}100%{left:130%}}
 @media (prefers-reduced-motion:reduce){.dbtn.callb:after{animation:none;display:none}}
+/* Verlauf: auf-/zuklappen, noch einmal bestellen */
+.ord{border:1px solid rgba(240,215,138,.22)}
+.ord button.h{width:100%;border:0;background:none;color:inherit;text-align:left;font:inherit;padding:14px 14px 14px 16px;gap:10px}.ord.open button.h{padding-bottom:8px}
+.ord .h>div{flex:1;min-width:0}.ord .h small{margin-top:2px}
+.ord .chev{flex:none;width:10px;height:10px;border-right:2.5px solid #f0d78a;border-bottom:2.5px solid #f0d78a;transform:rotate(45deg);margin:0 4px 4px 2px;transition:transform .2s}.ord.open .chev{transform:rotate(-135deg);margin:4px 4px 0 2px}
+.ord .f{padding-bottom:10px;gap:10px}
+.ord .again{padding:4px 16px 16px}.ord .again button{display:block;width:100%;border:0;border-radius:14px;padding:13px;font-size:16px;font-weight:800;color:#2a1c05;background:linear-gradient(160deg,#f3dc9c,#d9b463 38%,#b8893a 72%,#e2c27a);box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5)}
 .gback{display:block;margin:16px auto 0;border:1px solid rgba(240,215,138,.55);background:none;color:#f0d78a;font-weight:700;font-size:16px;border-radius:999px;padding:11px 34px}
 .wtxt{display:inline-block;padding:8px 14px;border-radius:18px;background:#174a2c;color:#fff;font-weight:700}.wnone{color:#555;font-style:italic;align-self:center}
 .hint{color:var(--dim);font-size:13px;text-align:center;margin:10px 0 0}
@@ -427,15 +434,28 @@ const fmtT=t=>new Date(t*1000).toLocaleTimeString([], {hour:'numeric',minute:'2-
 const fmtD=t=>{const d=new Date(t*1000),n=new Date();return d.toDateString()===n.toDateString()?'Today':d.toLocaleDateString([], {month:'short',day:'numeric'})};
 const waitOf=o=>{const s=Math.max(0,Math.floor(Date.now()/1000-skew-o.created));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const minTxt=m=>m<1?'under a minute':Math.round(m)+' min';
+// Verlauf: jede Bestellung laesst sich auf- und zuklappen (zugeklappt: Datum und Uhrzeit), gelieferte sind anfangs zu; "Order the same" legt sie wieder in den Auftrag
+const histTog={};
+const ordOpen=o=>o.id in histTog?histTog[o.id]:o.status!=='delivered';
+function togOrd(id){const o=hist.orders.find(x=>x.id===id);if(!o)return;histTog[id]=!ordOpen(o);render()}
+function orderSame(id){const o=hist.orders.find(x=>x.id===id);if(!o)return;let n=0,gone=0;
+  o.items.forEach(i=>{const it=itemOf(i.item);if(!it){gone++;return}
+    let parts=String(i.note||'').split(',').map(x=>x.trim()).filter(Boolean);const picks={};
+    (it.choices||[]).forEach(g=>{const k=parts.findIndex(p=>g.options.some(op=>op.toLowerCase()===p.toLowerCase()));if(k>=0){picks[g.name]=g.options.find(op=>op.toLowerCase()===parts[k].toLowerCase());parts.splice(k,1)}});
+    cart.push({item:it.name,qty:Math.max(1,+i.qty||1),picks,note:parts.join(', ')});n++});
+  if(!n){toast('These items are not on the menu right now');return}
+  mergeSame();saveCart();toast(gone?'Added - '+gone+' item'+(gone===1?' is':'s are')+' no longer on the menu':'Added to your order');go('cart')}
 function renderOrders(){
   const os=hist.orders;if(!os.length){$('#main').innerHTML='<div class="empty">No orders yet.<br>Your orders and how long they took will show here.</div>';return}
   const done=os.filter(o=>o.minutes!=null),avg=done.length?done.reduce((a,o)=>a+o.minutes,0)/done.length:null;
   $('#main').innerHTML=`<div class="avg"><div><b>${os.length}</b>orders</div><div><b>${avg==null?'—':avg<1?'< 1 min':Math.round(avg)+' min'}</b>average wait</div><div><b>${done.length?(m=>m<1?'< 1 min':Math.round(m)+' min')(Math.min(...done.map(o=>o.minutes))):'—'}</b>fastest</div></div>`
-   +os.map(o=>`<div class="ord"><div class="h"><div><b>Order #${+o.id}</b><small>${fmtD(o.created)} · ${fmtT(o.created)} · ${esc(o.table_name)} · Seat ${+o.seat}</small></div><span class="badge ${esc(o.status)}">${SL[o.status]||esc(o.status)}</span></div>
-     ${o.status==='delivered'?'':`<div class="steps">${[1,2,3,4].map(i=>`<i class="${i<=STEP[o.status]?'on':''}"></i>`).join('')}</div>`}
+   +os.map(o=>{const open=ordOpen(o),n=o.items.reduce((a,i)=>a+(+i.qty||0),0);
+    return `<div class="ord ${open?'open':'shut'}"><button class="h" aria-expanded="${open}" onclick="togOrd(${+o.id})"><div><b>${fmtD(o.created)} · ${fmtT(o.created)}</b><small>Order #${+o.id} · ${n} item${n===1?'':'s'}${o.priced?' · '+money(o.total):''}</small></div><span class="badge ${esc(o.status)}">${SL[o.status]||esc(o.status)}</span><i class="chev"></i></button>
+     ${open?`${o.status==='delivered'?'':`<div class="steps">${[1,2,3,4].map(i=>`<i class="${i<=STEP[o.status]?'on':''}"></i>`).join('')}</div>`}
      ${o.items.map(i=>`<div class="it"><span>${+i.qty} × ${esc(i.item)}${i.note?`<small>${esc(i.note)}</small>`:''}</span>${o.status==='delivered'?'':`<span class="s ${esc(i.status)}">${ilab(i)}</span>`}</div>`).join('')}
-     <div class="f"><span>${o.server?'Server: '+esc(o.server):'Server: next available'}${o.priced?' · '+money(o.total):''}</span>
-       <b>${o.minutes!=null?'Took '+minTxt(o.minutes):'<span class="w" data-o="'+(+o.id)+'">Waiting '+waitOf(o)+'</span>'}</b></div></div>`).join('');
+     <div class="f"><span>${esc(o.table_name)} · Seat ${+o.seat} · ${o.server?'Server: '+esc(o.server):'Server: next available'}</span>
+       <b>${o.minutes!=null?'Took '+minTxt(o.minutes):'<span class="w" data-o="'+(+o.id)+'">Waiting '+waitOf(o)+'</span>'}</b></div>
+     <div class="again"><button onclick="orderSame(${+o.id})">&#8635; Order the same</button></div>`:''}</div>`}).join('');
 }
 setInterval(()=>{document.querySelectorAll('.w[data-o]').forEach(e=>{const o=hist.orders.find(o=>o.id==e.dataset.o);if(o)e.textContent='Waiting '+waitOf(o)})},1000);
 
