@@ -421,6 +421,8 @@ function renderCart(){
 }
 const SL={received:'Received',cooking:'Being prepared',ready:'Ready — on its way',delivered:'Delivered'},STEP={received:1,cooking:2,ready:3,delivered:4};
 const IL={new:'waiting',cooking:'cooking',ready:'ready'};
+const isDrinkItem=n=>!!(INFO&&INFO.menu.some(c=>isDrinkCat(c)&&c.items.some(i=>i.name===n)))||/^(coke|diet coke|sprite|coffee|tea|iced tea|milk|water|juice|red bull|lemonade)\b/i.test(n||'');
+const ilab=i=>i.status==='cooking'&&isDrinkItem(i.item)?'preparing':(IL[i.status]||'');
 const fmtT=t=>new Date(t*1000).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
 const fmtD=t=>{const d=new Date(t*1000),n=new Date();return d.toDateString()===n.toDateString()?'Today':d.toLocaleDateString([], {month:'short',day:'numeric'})};
 const waitOf=o=>{const s=Math.max(0,Math.floor(Date.now()/1000-skew-o.created));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -431,7 +433,7 @@ function renderOrders(){
   $('#main').innerHTML=`<div class="avg"><div><b>${os.length}</b>orders</div><div><b>${avg==null?'—':avg<1?'< 1 min':Math.round(avg)+' min'}</b>average wait</div><div><b>${done.length?(m=>m<1?'< 1 min':Math.round(m)+' min')(Math.min(...done.map(o=>o.minutes))):'—'}</b>fastest</div></div>`
    +os.map(o=>`<div class="ord"><div class="h"><div><b>Order #${+o.id}</b><small>${fmtD(o.created)} · ${fmtT(o.created)} · ${esc(o.table_name)} · Seat ${+o.seat}</small></div><span class="badge ${esc(o.status)}">${SL[o.status]||esc(o.status)}</span></div>
      ${o.status==='delivered'?'':`<div class="steps">${[1,2,3,4].map(i=>`<i class="${i<=STEP[o.status]?'on':''}"></i>`).join('')}</div>`}
-     ${o.items.map(i=>`<div class="it"><span>${+i.qty} × ${esc(i.item)}${i.note?`<small>${esc(i.note)}</small>`:''}</span>${o.status==='delivered'?'':`<span class="s ${esc(i.status)}">${IL[i.status]||''}</span>`}</div>`).join('')}
+     ${o.items.map(i=>`<div class="it"><span>${+i.qty} × ${esc(i.item)}${i.note?`<small>${esc(i.note)}</small>`:''}</span>${o.status==='delivered'?'':`<span class="s ${esc(i.status)}">${ilab(i)}</span>`}</div>`).join('')}
      <div class="f"><span>${o.server?'Server: '+esc(o.server):'Server: next available'}${o.priced?' · '+money(o.total):''}</span>
        <b>${o.minutes!=null?'Took '+minTxt(o.minutes):'<span class="w" data-o="'+(+o.id)+'">Waiting '+waitOf(o)+'</span>'}</b></div></div>`).join('');
 }
