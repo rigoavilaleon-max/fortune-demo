@@ -153,7 +153,34 @@ main.home{padding-bottom:12px;padding-top:calc(16px + env(safe-area-inset-top))}
 .wsub+.wbody+.wsub{border-top:1px solid #ececec;margin-top:2px}
 .wbody{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:14px 14px;padding:14px 12px 20px;min-height:92px}
 .wtab{width:104px;height:auto;filter:drop-shadow(0 3px 5px rgba(0,0,0,.18))}.wlist{display:flex;flex-direction:column;align-items:center;gap:6px;background:#f6f6f3;border-radius:14px;padding:10px 10px 8px;min-width:104px}.wlist img{width:78px;height:auto}.wlist small{font-size:12.5px;line-height:1.2;font-weight:600;color:#222;text-align:center}
-.gback{display:block;margin:16px auto 0;border:1px solid rgba(240,215,138,.55);background:none;color:#f0d78a;font-weight:700;font-size:16px;border-radius:999px;padding:11px 34px}
+/* Live games: dunkles Glas mit Gold */
+.lg{max-width:520px;margin:0 auto}
+.lghero{position:relative;overflow:hidden;border-radius:26px;padding:18px 20px 20px;background:radial-gradient(120% 140% at 0% 0%,rgba(240,215,138,.22),transparent 55%),linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid rgba(240,215,138,.35);box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.lgtop{display:flex;align-items:center;justify-content:space-between}
+.lglive{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#7dffb0;background:rgba(40,200,110,.14);border:1px solid rgba(125,255,176,.35);border-radius:999px;padding:6px 12px}
+.lglive i{width:8px;height:8px;border-radius:50%;background:#3dff8f;box-shadow:0 0 10px #3dff8f;animation:lgpulse 1.6s ease-in-out infinite}
+.lgupd{font-size:13px;color:rgba(255,255,255,.6)}
+.lgstats{display:flex;gap:12px;margin-top:16px}.lgstats>div{flex:1}
+.lgstats b{display:block;font-size:54px;line-height:1;font-weight:800;letter-spacing:-.02em;background:linear-gradient(170deg,#fff3c9,#e9c873 45%,#b8893a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lgstats small{display:block;margin-top:6px;font-size:13px;font-weight:600;color:rgba(255,255,255,.72)}
+.lgh{margin:24px 4px 10px;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#f0d78a}
+.lggrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lgc,.lgr{background:linear-gradient(155deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 24px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.08);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);animation:lgin .45s ease both}
+.lgc{border-radius:22px;padding:16px 16px 14px}.lgc:last-child:nth-child(odd){grid-column:1/-1}
+.lgnm{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lgst{font-size:30px;line-height:1;font-weight:800;letter-spacing:-.01em;color:#fff}.lgst.sm{font-size:20px}
+.lgtag{font-size:11px;font-weight:800;letter-spacing:.08em;color:#2a1c05;background:linear-gradient(160deg,#f3dc9c,#d9b463 45%,#b8893a);border-radius:7px;padding:4px 7px}
+.lgdots{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 8px}.lgdots i{width:26px;height:15px;border-radius:9px;background:radial-gradient(ellipse at 50% 35%,#35b56b,#157a40);border:2px solid #d9b463;box-shadow:0 0 10px rgba(61,255,143,.35)}
+.lgn{font-size:13px;font-weight:600;color:rgba(255,255,255,.7)}
+.lgrows{display:flex;flex-direction:column;gap:10px}
+.lgr{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:18px;padding:14px 16px}.lgr .lgst{font-size:24px}
+.lgpill{font-size:13px;font-weight:700;border-radius:999px;padding:8px 14px;white-space:nowrap}
+.lgpill.open{color:#7dffb0;background:rgba(40,200,110,.14);border:1px solid rgba(125,255,176,.35)}
+.lgpill.wait{color:#2a1c05;background:linear-gradient(160deg,#f3dc9c,#d9b463 45%,#b8893a)}.lgpill.wait b{font-size:15px}
+.lgnone{text-align:center;color:rgba(255,255,255,.65);padding:22px;border-radius:18px;border:1px dashed rgba(255,255,255,.2)}
+@keyframes lgpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+@keyframes lgin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.lgc,.lgr,.lglive i{animation:none}}.gback{display:block;margin:16px auto 0;border:1px solid rgba(240,215,138,.55);background:none;color:#f0d78a;font-weight:700;font-size:16px;border-radius:999px;padding:11px 34px}
 .wtxt{display:inline-block;padding:8px 14px;border-radius:18px;background:#174a2c;color:#fff;font-weight:700}.wnone{color:#555;font-style:italic;align-self:center}
 .hint{color:var(--dim);font-size:13px;text-align:center;margin:10px 0 0}
 /* Anmeldung: Willkommen / Konto anlegen / Anmelden */
@@ -273,7 +300,7 @@ function render(){
   if(!INFO){return}
   $('#hT').textContent=view==='home'?'Fortune Poker':view==='games'?'Live games':view==='menu'?'Food menu':view==='cart'?'My order':'History';
   $('#hS').textContent='';$('#hS').style.textDecoration='none';$('#hS').onclick=null;$('#bCall').style.display=view==='home'||view==='games'||view==='menu'?'none':'';$('#hL').style.display='none';document.querySelector('header .r').style.display=view==='menu'?'none':'';
-  document.querySelector('header').style.display=view==='home'?'none':'';$('#main').classList.toggle('home',view==='home');document.querySelector('nav').classList.toggle('solid',view==='menu'||view==='cart');$('#main').classList.toggle('cartv',view==='cart');document.documentElement.style.setProperty('--navh',document.querySelector('nav').offsetHeight+'px');$('#fbsk').style.display=view==='menu'?'flex':'none';$('#fbskN').style.display=cartN()?'':'none';$('#fbskN').textContent=cartN();
+  document.querySelector('header').style.display=view==='home'?'none':'';$('#main').classList.toggle('home',view==='home');document.querySelector('nav').classList.toggle('solid',view==='menu'||view==='cart'||view==='games');$('#main').classList.toggle('cartv',view==='cart');document.documentElement.style.setProperty('--navh',document.querySelector('nav').offsetHeight+'px');$('#fbsk').style.display=view==='menu'?'flex':'none';$('#fbskN').style.display=cartN()?'':'none';$('#fbskN').textContent=cartN();
   if(view==='home')renderHome();else if(view==='games')renderGames();else if(view==='menu')renderMenu();else if(view==='cart')renderCart();else renderOrders();
 }
 // ---------- Startseite: Logo in der Mitte, grosse Knoepfe fuer Spiele, Speisekarte, Bedienung ----------
@@ -292,15 +319,18 @@ function renderHome(){
       <button class="dbtn" onclick="$('#bCall').click()"><span class="di">🔔</span><span class="dt"><b>Call server</b><small>To your seat</small></span></button></div>
   </div>`}
 function renderGames(){
-  // Aussehen wie fortunepokerroom.com: schwarze Titelleiste, weisse Flaeche, ein Tisch-Symbol der Seite je laufendem Tisch
+  // Eigene, moderne Tafel (dunkles Glas, Gold): Kennzahlen oben, ein Feld je Spiel, Wartelisten als Zeilen - ohne die Bilder der Webseite
   const g=GAMES;if(!g){$('#main').innerHTML=`<div class="empty">${esc(gamesErr||'Loading…')}</div>`;return}
-  const img=(u,alt,cls)=>/^gameicon\/[\w.]+$/.test(u||'')?`<img class="${cls}" src="${esc(u)}" alt="${esc(alt)}" onerror="this.outerHTML='<span class=&quot;wtxt&quot;>'+this.alt+'</span>'">`:`<span class="wtxt">${esc(alt)}</span>`;
-  const tables=(g.icons||[]).length?g.icons.map(x=>img(x.img,x.game,'wtab')).join(''):'<span class="wnone">No games are running right now</span>';
-  const lists=(g.lists||[]).map(x=>`<span class="wlist">${/^gameicon\/[\w.]+$/.test(x.img||'')&&/^gameicon\/[\w.]+$/.test(x.overlay||'')?`<img style="background:url(${esc(x.img)}) center/100% no-repeat" src="${esc(x.overlay)}" alt="${esc(x.game)}: ${esc(x.waiting)}">`:`<span class="wtxt">${esc(x.game)}</span>`}<small>${esc(x.game)} · ${waitTxt(x)}</small></span>`).join('');
-  $('#main').innerHTML=`<div class="wsec"><div class="wtitle"><span>Going Now</span><i>${esc(g.updated||'')}</i></div>
-      <div class="wsub">Live Games<b>${+g.tables} running</b></div><div class="wbody">${tables}</div>
-      <div class="wsub">Waiting Lists<b>${+g.waiting} waiting</b></div><div class="wbody">${lists||'<span class="wnone">No waiting lists — walk right in</span>'}</div></div>
-    ${g.stale?'<p class="hint" style="color:rgba(255,255,255,.75)">Showing the last known board</p>':''}<button class="gback" onclick="go('home')">Back</button>`}
+  const nm=n=>{const m=/^([\d\/.$,]+)\s*(.*)$/.exec(String(n||'').trim());return m?`<b class="lgst">${esc(m[1])}</b>${m[2]?`<span class="lgtag">${esc(m[2])}</span>`:''}`:`<b class="lgst sm">${esc(n)}</b>`};
+  const by=new Map();(g.icons||[]).forEach(x=>by.set(x.game,(by.get(x.game)||0)+1));
+  const cards=[...by].map(([n,c],i)=>`<div class="lgc" style="animation-delay:${i*60}ms"><div class="lgnm">${nm(n)}</div><div class="lgdots">${'<i></i>'.repeat(Math.min(c,8))}</div><div class="lgn">${c} table${c===1?'':'s'}</div></div>`).join('');
+  const rows=(g.lists||[]).map((x,i)=>{const w=typeof x.waiting==='number'?x.waiting:null,open=w===0||String(x.waiting).toLowerCase()==='open';
+    return `<div class="lgr" style="animation-delay:${i*50}ms"><div class="lgnm">${nm(x.game)}</div><span class="lgpill ${open?'open':'wait'}">${open?'Open seats':w!==null?`<b>${w}</b> waiting`:esc(x.waiting)}</span></div>`}).join('');
+  $('#main').innerHTML=`<div class="lg"><div class="lghero"><div class="lgtop"><span class="lglive"><i></i>${g.stale?'Last known':'Live'}</span><span class="lgupd">${g.updated?'Updated '+esc(g.updated):''}</span></div>
+      <div class="lgstats"><div><b>${+g.tables}</b><small>table${g.tables===1?'':'s'} running</small></div><div><b>${+g.waiting}</b><small>on waiting lists</small></div></div></div>
+    <h4 class="lgh">Running now</h4>${cards?`<div class="lggrid">${cards}</div>`:'<div class="lgnone">No games are running right now</div>'}
+    <h4 class="lgh">Waiting lists</h4>${rows?`<div class="lgrows">${rows}</div>`:'<div class="lgnone">No waiting lists — walk right in</div>'}
+    <button class="gback" onclick="go('home')">Back</button></div>`}
 // Fotos der Gerichte: web/menu-photos/<name-in-kleinbuchstaben-mit-bindestrichen>.jpg, Liste in index.json
 let PHOTOS=new Set();
 const slug=n=>n.toLowerCase().replace(/'/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
